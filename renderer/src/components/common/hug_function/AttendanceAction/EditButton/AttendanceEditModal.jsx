@@ -68,6 +68,13 @@ export default function AttendanceEditModal({
   providingType = '',
   onProvidingTypeChange,
   saveError = '',
+  showPendingRecords = false,
+  pendingRecord = null,
+  pendingLoading = false,
+  pendingError = '',
+  pendingImported = false,
+  onImportPendingTimes,
+  onReloadPending,
   onStartHourChange,
   onStartMinuteChange,
   onEndHourChange,
@@ -126,6 +133,34 @@ export default function AttendanceEditModal({
                 {editData?.date && (
                   <div className="hug-attendance-edit-date">{editData.date}</div>
                 )}
+
+                {showPendingRecords && <section className="mb-3 rounded border border-amber-300 bg-amber-50 p-3 text-sm" aria-label="未転記の保存記録">
+                  <div className="flex items-center justify-between gap-3">
+                    <strong>HUG停止時の未転記記録</strong>
+                    <button type="button" onClick={onReloadPending} disabled={isSaving || pendingLoading}>再取得</button>
+                  </div>
+                  {pendingLoading ? <p role="status">未転記記録を取得中...</p> : pendingError ? (
+                    <p role="alert" className="text-red-700">{pendingError}</p>
+                  ) : pendingRecord ? <>
+                    <p className="my-2">入室：{pendingRecord.enteredAt || '未入力'} ／ 退室：{pendingRecord.leftAt || '未入力'}</p>
+                    <button type="button" className="rounded bg-amber-700 px-3 py-1 text-white disabled:opacity-50"
+                      disabled={isSaving || (!pendingRecord.enteredAt && !pendingRecord.leftAt)} onClick={onImportPendingTimes}>
+                      未転記の時刻を取り込む
+                    </button>
+                    <p className="mt-2 text-xs">入力済みの時刻を編集欄に取り込みます。未入力の時刻は現在の値を維持します。</p>
+                    {pendingImported && <p role="status" className="mt-1">時刻を取り込みました。内容を確認して「保存」を押してください。</p>}
+                    {(pendingRecord.personalNote || pendingRecord.professionalNote) && <details className="mt-2">
+                      <summary>保存した記録を確認</summary>
+                      <div className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words">
+                        <p className="mt-2 font-bold">個人記録</p>
+                        <p>{pendingRecord.personalNote || '未入力'}</p>
+                        <p className="mt-2 font-bold">専門的支援加算の記録</p>
+                        <p>{pendingRecord.professionalNote || '未入力'}</p>
+                      </div>
+                    </details>}
+                    <p className="mt-2 text-xs">時刻の保存後も未転記として残ります。記録全体の転記完了後、記録保存画面で転記済みにしてください。</p>
+                  </> : <p className="mt-2">この施設・児童・日付の未転記記録はありません。</p>}
+                </section>}
 
                 <TimeSelect
                   label="入室時間"

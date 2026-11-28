@@ -2,6 +2,31 @@ import { getHugWebviewForCache } from "@/hooks/useHugCache/getHugCache";
 
 const HUG_WM_BASE_URL = "https://www.hug-ayumu.link/hug/wm/";
 
+export async function loadPendingAttendanceRecord(editData) {
+  if (!window.offlineRecords) throw new Error("未転記記録を取得するにはアプリを再起動してください");
+  const { facilityId, childId, date } = editData;
+  if (!facilityId || !childId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new Error("未転記記録の施設・児童・日付を確認できません");
+  }
+  const result = await window.offlineRecords.list({ facility_id: Number(facilityId), date });
+  if (!result.success) throw new Error(result.message || result.error || "未転記記録を取得できませんでした");
+  return result.data.find(record => !record.transferred &&
+    String(record.facility_id) === String(facilityId) &&
+    String(record.childId) === String(childId) && record.date === date) ?? null;
+}
+
+export function pendingAttendanceTimes(record) {
+  const values = {};
+  for (const [field, prefix] of [["enteredAt", "start"], ["leftAt", "end"]]) {
+    if (!record[field]) continue;
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(record[field])) throw new Error("未転記記録の時刻が不正です");
+    const [hour, minute] = record[field].split(":");
+    values[`${prefix}Hour`] = String(Number(hour));
+    values[`${prefix}Minute`] = String(Number(minute));
+  }
+  return values;
+}
+
 /**
  * HUG本体と同じ編集画面URLを生成する。
  *

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Clock3 } from 'lucide-react'
 import { useDispatch } from 'react-redux'
 
@@ -8,6 +8,8 @@ import {
   openAttendanceEditPage,
   parseAttendanceEditHtml,
   saveAttendanceEditTimes,
+  loadPendingAttendanceRecord,
+  pendingAttendanceTimes,
 } from './function.js'
 import { runAttendanceUpdate } from '../attendance/update/runAttendanceUpdate.js'
 import AttendanceEditModal from './AttendanceEditModal.jsx'
@@ -41,7 +43,8 @@ export default function EditButton({
   onError = null,
 }) {
   const dispatch = useDispatch()
-  const { FACILITY_ID, CURRENT_YMD } = useAppState()
+  const { FACILITY_ID, CURRENT_YMD, iniState } = useAppState()
+  const offlineRecordsEnabled = iniState?.appSettings?.features?.offlineRecords?.enabled !== false
 
   const [isOpening, setIsOpening] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
@@ -56,6 +59,45 @@ export default function EditButton({
   const [endMinute, setEndMinute] = useState('')
   const [providingType, setProvidingType] = useState('')
   const [saveError, setSaveError] = useState('')
+  const [pendingRecord, setPendingRecord] = useState(null)
+  const [pendingLoading, setPendingLoading] = useState(false)
+  const [pendingError, setPendingError] = useState('')
+  const [pendingImported, setPendingImported] = useState(false)
+  const [pendingRefresh, setPendingRefresh] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    setPendingRecord(null)
+    setPendingError('')
+    setPendingImported(false)
+    if (!offlineRecordsEnabled || !isModalOpen || !editData) {
+      setPendingLoading(false)
+      return () => { active = false }
+    }
+    setPendingLoading(true)
+    loadPendingAttendanceRecord(editData)
+      .then(record => { if (active) setPendingRecord(record) })
+      .catch(error => { if (active) setPendingError(error.message) })
+      .finally(() => { if (active) setPendingLoading(false) })
+    return () => { active = false }
+  }, [offlineRecordsEnabled, isModalOpen, editData, pendingRefresh])
+
+  const importPendingTimes = () => {
+    if (!offlineRecordsEnabled || !pendingRecord || isSaving) return
+    try {
+      const values = pendingAttendanceTimes(pendingRecord)
+      if (values.startHour !== undefined) {
+        setStartHour(values.startHour)
+        setStartMinute(values.startMinute)
+      }
+      if (values.endHour !== undefined) {
+        setEndHour(values.endHour)
+        setEndMinute(values.endMinute)
+      }
+      setPendingImported(true)
+      setSaveError('')
+    } catch (error) { setPendingError(error.message) }
+  }
 
   const resolvedName = String(name || childName || '').trim()
   const resolvedLocationHref = String(locationHref || editUrl || '').trim()
@@ -242,6 +284,13 @@ export default function EditButton({
         providingType={providingType}
         onProvidingTypeChange={setProvidingType}
         saveError={saveError}
+        showPendingRecords={offlineRecordsEnabled}
+        pendingRecord={pendingRecord}
+        pendingLoading={pendingLoading}
+        pendingError={pendingError}
+        pendingImported={pendingImported}
+        onImportPendingTimes={importPendingTimes}
+        onReloadPending={() => setPendingRefresh(value => value + 1)}
         onStartHourChange={setStartHour}
         onStartMinuteChange={setStartMinute}
         onEndHourChange={setEndHour}
