@@ -185,9 +185,19 @@ export default function AttendanceEditModal({
                     <legend className="hug-attendance-edit-time-label">提供形態</legend>
                     <div className="flex flex-wrap gap-4">
                       {[['1', '放課後'], ['2', '学休日']].map(([value, label]) => (
-                        <label key={value} className="inline-flex items-center gap-2">
+                        <label key={value}
+                          className={`inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 ${providingType === value ? 'border-blue-600 bg-blue-50 font-semibold text-blue-700' : 'border-gray-400 bg-white text-gray-700'} ${isSaving ? 'cursor-not-allowed opacity-60' : ''}`}>
                           <input type="radio" name="attendance-edit-providing-type"
+                            value={value}
                             checked={providingType === value}
+                            className="h-5 w-5 shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                            style={{
+                              appearance: 'none',
+                              background: providingType === value ? 'radial-gradient(circle, #2563eb 0 48%, #ffffff 52%)' : '#ffffff',
+                              border: `2px solid ${providingType === value ? '#2563eb' : '#9ca3af'}`,
+                              borderRadius: '50%',
+                              colorScheme: 'light',
+                            }}
                             onChange={() => onProvidingTypeChange?.(value)} />
                           {label}
                         </label>
