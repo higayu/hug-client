@@ -48,7 +48,7 @@ export default function MemoInputBox({
   const selectedChildId = String(childId ?? spaceChildId);
   const selectedChildName = childName ?? spaceChildName;
   const { saveTemp1, saveTemp2, loadTemp } = useNote();
-  const { STAFF_ID, CURRENT_DAY_OF_WEEK, DATABASE_TYPE, iniState } = useAppState();
+  const { STAFF_ID, CURRENT_YMD, CURRENT_DAY_OF_WEEK, DATABASE_TYPE, iniState } = useAppState();
   const autoSaveEnabled = isMemoAutoSaveEnabled(iniState?.apiSettings?.memoAutoSaveEnabled);
   const autoSaveIntervalSeconds = normalizeMemoAutoSaveInterval(iniState?.apiSettings?.memoAutoSaveIntervalSeconds);
   const weekdayId = CURRENT_DAY_OF_WEEK?.weekdayId;
@@ -582,6 +582,7 @@ export default function MemoInputBox({
             id={`kojin-kiroku-${memoType}-${instanceId}`}
             selectedChildId={selectedChildId}
             selectedChildName={selectedChildName}
+            currentYmd={CURRENT_YMD}
             disabled={!selectedChildId}
             label="個人記録"
             className={[

@@ -9,9 +9,10 @@ export function openPersonalRecordTab({
   facilityId,
   staffId,
 }) {
+  const recordDate = currentYmd || appState.CURRENT_YMD;
   const nextAppState = {
     ...appState,
-    ...(currentYmd ? { CURRENT_YMD: currentYmd } : {}),
+    CURRENT_YMD: recordDate,
   };
 
   return addPersonalRecordTabAction4(nextAppState, {
@@ -20,6 +21,6 @@ export function openPersonalRecordTab({
     initialContents,
     facilityId,
     staffId,
-    currentYmd,
+    currentYmd: recordDate,
   });
 }

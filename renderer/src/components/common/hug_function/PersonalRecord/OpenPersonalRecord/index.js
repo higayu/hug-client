@@ -24,7 +24,7 @@ export async function addPersonalRecordTabAction4(appState, space) {
     CURRENT_DAY_OF_WEEK: { ...appState.CURRENT_DAY_OF_WEEK },
     DATABASE_TYPE: appState.DATABASE_TYPE,
   }
-  const recordDate = space.currentYmd ?? appState.CURRENT_YMD
+  const recordDate = space.currentYmd || appState.CURRENT_YMD
 
   const tabsContainer = document.getElementById('tabs')
   const webviewContainer = document.getElementById('webview-panel-content')
