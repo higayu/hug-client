@@ -1,6 +1,6 @@
 {
   "name": "hug-client",
-  "version": "8.2.3",
+  "version": "8.2.4",
   "description": "FCC Hug Client",
   "main": "electron/main/index.js",
   "scripts": {
