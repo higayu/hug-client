@@ -76,6 +76,7 @@ export default function OllamaContent({ spaceId, activePromptKey, onPromptChange
         onTabsChange={onPromptTabsChange}
         sendPrompt={sendPrompt}
         aiName="Ollama"
+        apiResults={ollamaResults}
         renderOllamaResultArea={renderOllamaResultArea}
       />
 

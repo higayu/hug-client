@@ -18,7 +18,8 @@ import {
   selectAiChatText,
 } from "@/store/slices/aiChatSlice.js";
 
-import MemoInputBox from "@/components/ui/MemoInputBox";
+import MemoInputBox from "../MemoInputBox";
+import MemoInputBoxAPI from "../MemoInputBoxAPI";
 import MemoToAiTransferButton from "../MemoToAiTransferButton";
 
 import PersonalRecordPromptBox, {
@@ -37,8 +38,10 @@ export default function PersonalRecordPrompt({
   promptKey = "personal",
   renderResultArea = null,
   resultAreaLabel = "API 返却値",
+  apiResult,
   showTabButton = null,
 }) {
+  const MemoComponent = apiResult === undefined ? MemoInputBox : MemoInputBoxAPI;
   const appState = useAppState();
   const { PROMPTS, CURRENT_YMD } = appState;
   const selectedChildId = useSelector(selectSpaceChildId(spaceId));
@@ -465,7 +468,9 @@ export default function PersonalRecordPrompt({
             一時メモ
         ================================================= */}
         <div className="mt-2" ref={memoContainerRef}>
-          <MemoInputBox
+          <MemoComponent
+            apiResult={apiResult}
+            aiName={aiName}
             childId={selectedChildId}
             childName={selectedChildName}
             spaceId={spaceId}

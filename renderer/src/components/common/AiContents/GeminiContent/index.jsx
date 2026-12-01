@@ -81,6 +81,7 @@ export default function GeminiContent({ spaceId, activePromptKey, onPromptChange
         onTabsChange={onPromptTabsChange}
         sendPrompt={sendPrompt}
         aiName="Gemini"
+        apiResults={geminiResults}
         renderGeminiResultArea={renderGeminiResultArea}
       />
 

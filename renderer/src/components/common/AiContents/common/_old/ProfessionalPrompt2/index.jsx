@@ -8,7 +8,7 @@ import {
   setAiChatText,
   selectAiChatText,
 } from "@/store/slices/aiChatSlice.js";
-import MemoInputBox from '@/components/ui/MemoInputBox';
+import MemoInputBox from '../../MemoInputBox';
 
 const DBG = 'ProfessionalPrompt2';
 

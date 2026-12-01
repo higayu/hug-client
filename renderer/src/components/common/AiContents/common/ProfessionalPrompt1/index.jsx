@@ -20,7 +20,8 @@ import {
 } from "@/store/slices/aiChatSlice.js";
 
 import ChildNotesTabs from "../ChildNotesTabs";
-import MemoInputBox from "@/components/ui/MemoInputBox";
+import MemoInputBox from "../MemoInputBox";
+import MemoInputBoxAPI from "../MemoInputBoxAPI";
 
 const DBG = "ProfessionalPrompt1";
 
@@ -31,6 +32,7 @@ export default function ProfessionalPrompt1({
   promptKey = "professional1",
   renderResultArea = null,
   resultAreaLabel = "API 返却値（専門的支援）",
+  apiResult,
   showSupportCheck = true,
 
   // プロンプト表示領域の開閉制御
@@ -38,6 +40,7 @@ export default function ProfessionalPrompt1({
   defaultExpanded = false,
   onExpandedChange,
 }) {
+  const MemoComponent = apiResult === undefined ? MemoInputBox : MemoInputBoxAPI;
   const appState = useAppState();
 
   const selectedChildId = useSelector(
@@ -386,7 +389,9 @@ export default function ProfessionalPrompt1({
           </div>
         )}
 
-        <MemoInputBox
+        <MemoComponent
+          apiResult={apiResult}
+          aiName={aiName}
           childId={selectedChildId}
           childName={selectedChildName}
           spaceId={spaceId}

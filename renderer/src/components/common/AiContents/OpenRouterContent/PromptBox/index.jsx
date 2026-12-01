@@ -9,6 +9,7 @@ export const AI_PROMPT_COMPONENT_MAP = {
       <PersonalRecordPrompt
         {...props}
         aiName="OpenRouter"
+        apiResult={props.apiResults?.[props.promptKey] ?? ""}
         renderResultArea={props.renderOpenRouterResultArea}
         resultAreaLabel="OpenRouter API 返却値（個人）"
       />
@@ -20,6 +21,7 @@ export const AI_PROMPT_COMPONENT_MAP = {
       <ProfessionalPrompt1
         {...props}
         aiName="OpenRouter"
+        apiResult={props.apiResults?.[props.promptKey] ?? ""}
         renderResultArea={props.renderOpenRouterResultArea}
         resultAreaLabel="OpenRouter API 返却値（専門的支援）"
         showSupportCheck={true}

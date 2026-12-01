@@ -81,6 +81,7 @@ export default function OpenRouterContent({ spaceId, activePromptKey, onPromptCh
         onTabsChange={onPromptTabsChange}
         sendPrompt={sendPrompt}
         aiName="OpenRouter"
+        apiResults={openRouterResults}
         renderOpenRouterResultArea={renderOpenRouterResultArea}
       />
 

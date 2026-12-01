@@ -20,7 +20,7 @@ import {
   selectAiChatText,
 } from "@/store/slices/aiChatSlice.js";
 
-import MemoInputBox from "../MemoInputBox";
+import MemoInputBoxAPI from "@/components/common/AiContents/common/MemoInputBoxAPI";
 
 import PersonalRecordPromptBox, {
   getPersonalRecordPromptConfig,
@@ -409,8 +409,9 @@ export default function PersonalRecordPrompt({
             一時メモ
         ================================================= */}
         <div className="mt-2">
-          <MemoInputBox
-            laravelApiResult={laravelApiResults[promptKey]}
+          <MemoInputBoxAPI
+            apiResult={laravelApiResults[promptKey]}
+            aiName="Laravel API"
             applyToAiTextDisabled={sending}
             onApplyToAiText={(memoText) => {
               if (!selectedChildId || sending) return;

@@ -9,6 +9,7 @@ export const AI_PROMPT_COMPONENT_MAP = {
       <PersonalRecordPrompt
         {...props}
         aiName="Gemini"
+        apiResult={props.apiResults?.[props.promptKey] ?? ""}
         renderResultArea={props.renderGeminiResultArea}
         resultAreaLabel="Gemini API 返却値（個人）"
       />
@@ -20,6 +21,7 @@ export const AI_PROMPT_COMPONENT_MAP = {
       <ProfessionalPrompt1
         {...props}
         aiName="Gemini"
+        apiResult={props.apiResults?.[props.promptKey] ?? ""}
         renderResultArea={props.renderGeminiResultArea}
         resultAreaLabel="Gemini API 返却値（専門的支援）"
         showSupportCheck={true}

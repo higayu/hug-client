@@ -21,7 +21,7 @@ import {
 } from "@/store/slices/aiChatSlice.js";
 
 import ChildNotesTabs from "../ChildNotesTabs";
-import MemoInputBox from "../MemoInputBox";
+import MemoInputBoxAPI from "@/components/common/AiContents/common/MemoInputBoxAPI";
 
 const DBG = "ProfessionalPrompt1";
 
@@ -444,8 +444,9 @@ export default function ProfessionalPrompt1({
 
         {/* 一時メモ２ */}
         <div className="mt-2">
-          <MemoInputBox
-            laravelApiResult={laravelApiResults[promptKey]}
+          <MemoInputBoxAPI
+            apiResult={laravelApiResults[promptKey]}
+            aiName="Laravel API"
             childId={selectedChildId}
             childName={selectedChildName}
             spaceId={spaceId}
