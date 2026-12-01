@@ -1,15 +1,36 @@
 const policy = require('../../../../../src/aiModePolicy.json');
+const client = require('../../../../../src/laravelApiClient');
+
+// AI設定の読込・保存時に伴走ナビ用の権限制限を適用するかを切り替える。
+// true : Laravelへ現在の利用者を問い合わせ、管理ロール以外はLaravelApiへ固定する。
+// false: ロール判定を行わず、allowedModes内の設定値をそのまま使用する。
+// renderer側の同名定数も必ず同じ値にすること。
+const BANSO_ROLE = true;
 
 async function enforceAiMode(data) {
   const requested = data?.apiSettings?.useAI;
-  // IMPORTANT:
-  // hug-client と hug-client-basic では、AI切り替えの仕様が異なる。
-  // この hug-client は全利用者がAI種別を自由に変更・保存できる仕様なので、
-  // hug-client-basic 側の管理者ロール判定やLaravelApiへの強制固定を
-  // 差分反映で復活させないこと。ここでは未知の値だけをデフォルトへ戻す。
-  const useAI = policy.allowedModes.includes(requested)
-    ? requested
-    : policy.defaultMode;
+  let useAI = policy.defaultMode;
+
+  if (!BANSO_ROLE) {
+    useAI = policy.allowedModes.includes(requested)
+      ? requested
+      : policy.defaultMode;
+  } else if (
+    policy.allowedModes.includes(requested) &&
+    requested !== policy.defaultMode &&
+    client.getAccessToken?.()
+  ) {
+    try {
+      const result = await client.me();
+      const user = result?.user ?? result?.data?.user;
+      if (result?.success === true && policy.managementRoles.includes(user?.role_code)) {
+        useAI = requested;
+      }
+    } catch {
+      // 認証できない場合はデフォルトのAIを使用する。
+    }
+  }
+
   return { ...data, apiSettings: { ...data?.apiSettings, useAI } };
 }
 
