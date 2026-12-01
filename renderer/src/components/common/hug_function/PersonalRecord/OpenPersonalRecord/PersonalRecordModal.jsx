@@ -46,6 +46,12 @@ function findIndividualPlan(childId) {
   return typeof child?.notes === 'string' ? child.notes : ''
 }
 
+function isWebviewVisible(webview) {
+  if (!webview.isConnected || webview.classList.contains('hidden')) return false
+  const style = getComputedStyle(webview)
+  return style.display !== 'none' && style.visibility !== 'hidden' && webview.getClientRects().length > 0
+}
+
 function PersonalRecordControls({ webview, childName, childId, date, initialOpen, memoContext, initialContents }) {
   // 開いた記録の対象を保持し、後から切り替わった画面の選択値に依存しない。
   const recordContext = {
@@ -53,6 +59,7 @@ function PersonalRecordControls({ webview, childName, childId, date, initialOpen
     facilityId: memoContext?.FACILITY_ID,
     staffId: memoContext?.STAFF_ID,
   }
+  const [active, setActive] = useState(() => isWebviewVisible(webview))
   const [open, setOpen] = useState(false)
   const [value, setValue] = useState('')
   const [original, setOriginal] = useState('')
@@ -70,6 +77,21 @@ function PersonalRecordControls({ webview, childName, childId, date, initialOpen
     syncPlan()
     return store.subscribe(syncPlan)
   }, [childId])
+
+  // Renderer側の独立UIを対象WebViewの表示状態に同期する。
+  useEffect(() => {
+    const sync = () => setActive(isWebviewVisible(webview))
+    const observer = new MutationObserver(sync)
+    const tabs = document.getElementById('tabs')
+    if (tabs) observer.observe(tabs, { attributes: true, subtree: true })
+    observer.observe(webview, { attributes: true })
+    const timer = setInterval(sync, 250)
+    sync()
+    return () => {
+      observer.disconnect()
+      clearInterval(timer)
+    }
+  }, [webview])
 
   async function updateIndividualPlan() {
     if (planBusy || !childId) return
@@ -179,6 +201,9 @@ function PersonalRecordControls({ webview, childName, childId, date, initialOpen
     : savedRecordOpen
       ? 'grid grid-cols-1 md:grid-cols-2'
       : 'flex'
+
+  // 非表示中も入力状態を保持し、対象タブに戻った時に復元する。
+  if (!active) return null
 
   return (
     <>

@@ -114,7 +114,11 @@ export default function PersonalRecordPromptBox({
             <path d="m6 9 6 6 6-6" />
           </svg>
 
-          <span>個人記録用プロンプト</span>
+          <span
+            className="rounded-full text-sm font-semibold bg-white px-1"
+          >
+            個人記録用プロンプト
+          </span>
         </button>
 
         {/* プロンプト切り替えボタン */}
