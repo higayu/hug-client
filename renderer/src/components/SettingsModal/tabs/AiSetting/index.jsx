@@ -5,6 +5,7 @@ import { selectLaravelAuth } from '@/store/slices/authSlice'
 import { useToast } from '@/utils/notifications.jsx'
 import { FORCED_AI_MODE, resolveAiMode, selectCanChooseAiMode } from '@/utils/aiModePolicy'
 import UsageCharts from './UsageCharts'
+import UseModelSetting from './UseModelSetting'
 
 const AI_OPTIONS = [
   ['gemini', 'Gemini'], ['chatGPT', 'ChatGPT'], ['LaravelApi', 'Laravel API'],
@@ -90,6 +91,8 @@ export default function AiSetting({ isActive = true }) {
         </div>
       
       </div>
+
+      {data && <UseModelSetting data={data} onSaved={refresh} />}
 
       <div className="rounded-lg border border-gray-200 bg-white p-4" aria-busy={loading}>
         <div className="mb-3 flex items-center justify-between gap-3">

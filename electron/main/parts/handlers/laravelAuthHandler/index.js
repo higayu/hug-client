@@ -72,6 +72,7 @@ const IPC_CHANNELS = [
   "laravel:ai-chat:message",
   "laravel:ai-record-editer:models",
   "laravel:ai:settings",
+  "laravel:ai:update-default-model",
   "laravel:ai:usage-charts",
   "laravel:ai-chat:check-connection",
   "laravel:ai-record-editer:personal-record:correct",
@@ -432,6 +433,7 @@ function registerLaravelAuthHandlers(
 
   ipcMain.handle("laravel:ai-record-editer:models", aiRecordEditer.modelsHandler);
   ipcMain.handle("laravel:ai:settings", aiChat.settingsHandler);
+  ipcMain.handle("laravel:ai:update-default-model", aiChat.updateDefaultModelHandler);
   ipcMain.handle("laravel:ai:usage-charts", aiChat.chartsHandler);
 
   ipcMain.handle(

@@ -92,6 +92,22 @@ module.exports = {
       return formatError(error, "AI設定・使用量の取得に失敗しました。");
     }
   },
+  updateDefaultModelHandler: async (_event, payload = {}) => {
+    try {
+      const featureCode = String(payload?.feature_code ?? "");
+      const aiTypeId = Number(payload?.ai_type_id);
+      if (!/^[a-z0-9_]+$/.test(featureCode)) throw new Error("AI機能の指定が不正です。");
+      if (!Number.isInteger(aiTypeId) || aiTypeId <= 0) throw new Error("AIモデルの指定が不正です。");
+      const result = await executeAuthenticatedOperation(
+        () => laravelApiClient.patch(`/ai/feature-settings/${featureCode}/default-model`, { ai_type_id: aiTypeId }),
+        "標準AIモデルの更新に失敗しました。",
+      );
+      if (result?.success === false) return result;
+      return { success: true, data: unwrapData(result) };
+    } catch (error) {
+      return formatError(error, "標準AIモデルの更新に失敗しました。");
+    }
+  },
   sendMessage,
   checkConnection,
   messageHandler,

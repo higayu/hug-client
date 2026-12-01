@@ -345,6 +345,7 @@ function createElectronApi(ipcRenderer, isDebugMode) {
       ipcRenderer.invoke("laravel:ai-chat:message", data),
 
     laravel_ai_settings: () => ipcRenderer.invoke("laravel:ai:settings"),
+    laravel_ai_updateDefaultModel: (featureCode, aiTypeId) => ipcRenderer.invoke("laravel:ai:update-default-model", { feature_code: featureCode, ai_type_id: aiTypeId }),
     laravel_ai_usageCharts: (params = {}) => ipcRenderer.invoke("laravel:ai:usage-charts", params),
 
     laravel_ai_chat_checkConnection: (data = {}) =>
