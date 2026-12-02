@@ -5,7 +5,7 @@ const client = require('../../../../../src/laravelApiClient');
 // true : Laravelへ現在の利用者を問い合わせ、管理ロール以外はLaravelApiへ固定する。
 // false: ロール判定を行わず、allowedModes内の設定値をそのまま使用する。
 // renderer側の同名定数も必ず同じ値にすること。
-const BANSO_ROLE = true;
+const BANSO_ROLE = false;
 
 async function enforceAiMode(data) {
   const requested = data?.apiSettings?.useAI;
