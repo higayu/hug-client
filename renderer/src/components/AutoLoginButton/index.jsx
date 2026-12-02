@@ -1,7 +1,10 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowRightOnRectangleIcon } from '@heroicons/react/24/outline';
 import { isHugLoggedIn } from '@/hooks/useHugCache/isHugLoggedIn.js';
-import { HUG_AUTOMATION_WEBVIEW_ID } from '@/hooks/useHugCache/getHugCache.js';
+import {
+  HUGVIEW_ID,
+  HUG_AUTOMATION_WEBVIEW_ID,
+} from '@/hooks/useHugCache/getHugCache.js';
 
 import { useHugActions } from '@/hooks/useHugActions';
 import { useDispatch } from 'react-redux';
@@ -14,7 +17,10 @@ function useAutoLogin() {
   const { handleLogin } = useHugActions();
   const dispatch = useDispatch();
 
-  return useCallback(async ({ webviewId = null } = {}) => {
+  return useCallback(async ({
+    webviewId = null,
+    refreshVisibleWebview = false,
+  } = {}) => {
     try {
       const res = await window.electronAPI.jwtAutoLogin();
 
@@ -56,9 +62,18 @@ function useAutoLogin() {
         return false;
       }
 
-      // 表示用 #hugview への反映は HugAuthSyncBridge に任せる。
-      // 同一sessionのCookieを共有し、裏WebViewのログイン成功を検知した時だけ
-      // 未ログイン側の表示用WebViewがreloadされる。
+      if (refreshVisibleWebview && targetWebviewId !== HUGVIEW_ID) {
+        const visibleWebview = document.getElementById(HUGVIEW_ID);
+
+        if (typeof visibleWebview?.reload !== 'function') {
+          console.error('表示用のHUG WebViewが見つかりません');
+          return false;
+        }
+
+        // 裏WebViewで更新された共通sessionのCookieを、表示中の画面へ反映する。
+        visibleWebview.reload();
+      }
+
       return true;
     } catch (error) {
       dispatch(clearLaravelAuthentication());
@@ -102,16 +117,29 @@ export function StartupAutoLoginListener() {
 
 export default function AutoLoginButton({ className = '' }) {
   const handleAutoLogin = useAutoLogin();
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  const handleClick = async () => {
+    if (isLoggingIn) return;
+
+    setIsLoggingIn(true);
+
+    try {
+      await handleAutoLogin({
+        webviewId: HUG_AUTOMATION_WEBVIEW_ID,
+        refreshVisibleWebview: true,
+      });
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
 
   return (
     <button
       id="loginBtn"
       type="button"
-      onClick={() =>
-        handleAutoLogin({
-          webviewId: HUG_AUTOMATION_WEBVIEW_ID,
-        })
-      }
+      onClick={handleClick}
+      disabled={isLoggingIn}
       className={`flex items-center justify-center gap-2 ${className}`}
       aria-label="自動ログイン"
     >
@@ -120,7 +148,7 @@ export default function AutoLoginButton({ className = '' }) {
         aria-hidden="true"
       />
 
-      <span>Login</span>
+      <span>{isLoggingIn ? 'ログイン中...' : 'Login'}</span>
     </button>
   );
 }

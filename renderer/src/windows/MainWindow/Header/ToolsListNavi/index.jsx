@@ -19,6 +19,7 @@ import DataBaseButton from '@/components/common/Synchronization/DataBaseButton';
 import OpenProfessionalSupportButton from './OpenProfessionalSupportButton';
 import AutoLoginButton from '@/components/AutoLoginButton';
 import SleepButton from '@/components/common/Synchronization/SleepButton';
+import LogoutButtom from './LogoutButtom';
 
 export default function ToolsListNavi({
   className = '',
@@ -197,6 +198,12 @@ export default function ToolsListNavi({
     >
       {({ closeMenu }) => (
         <ul className="m-0 list-none p-0 py-1">
+          <li className="m-0 p-0">
+            <LogoutButtom
+              onLogout={closeMenu}
+              className="flex w-full cursor-pointer items-center gap-2 border-none bg-red-600 px-4 py-2 text-left text-sm text-white transition-colors hover:bg-red-800 focus:bg-red-800 focus:outline-none disabled:cursor-wait disabled:opacity-50"
+            />
+          </li>
           <li className="m-0 p-0">
             <SleepButton 
               onSleep={closeMenu}
