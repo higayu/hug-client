@@ -114,6 +114,9 @@ var require_electronApi = __commonJS({
         checkLaravelConnection: () => ipcRenderer2.invoke("laravel:connection:check"),
         // ---- Laravel AI文章校正 ----
         laravel_aiRecordEditer_models: () => ipcRenderer2.invoke("laravel:ai-record-editer:models"),
+        laravel_fsoaip_records: (data) => ipcRenderer2.invoke("laravel:ai-record-editer:fsoaip:records", data),
+        laravel_fsoaip_models: () => ipcRenderer2.invoke("laravel:ai-record-editer:fsoaip:models"),
+        laravel_fsoaip_generate: (data) => ipcRenderer2.invoke("laravel:ai-record-editer:fsoaip:generate", data),
         laravel_aiRecordEditer_correctPersonalRecord: (data = {}) => ipcRenderer2.invoke(
           "laravel:ai-record-editer:personal-record:correct",
           data

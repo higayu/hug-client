@@ -448,6 +448,9 @@ async function modelOperation() {
 }
 
 module.exports = {
+  fsoaipModelsHandler: () => fsoaipOperation('models'),
+  fsoaipRecordsHandler: (_event, payload) => fsoaipOperation('records', payload),
+  fsoaipGenerateHandler: (_event, payload) => fsoaipOperation('generate', payload),
   modelsHandler: () => modelOperation(),
   personalHandler: createHandler("personal"),
 
@@ -458,3 +461,18 @@ module.exports = {
     createHandler("professional"),
 
 };
+
+async function fsoaipOperation(action, payload = {}) {
+  try {
+    const result = await executeAuthenticatedOperation(
+      () => action === 'models'
+        ? laravelApiClient.get('/ai-record-editer/fsoaip/models')
+        : laravelApiClient.post(`/ai-record-editer/fsoaip/${action}`, payload, { timeout: AI_TIMEOUT_MS }),
+      'F-SOAIPの処理に失敗しました。',
+    );
+    if (result?.success === false) return result;
+    return { success: true, data: unwrapData(result) };
+  } catch (error) {
+    return formatError(error, 'F-SOAIPの処理に失敗しました。');
+  }
+}

@@ -94,6 +94,9 @@ function createElectronApi(ipcRenderer, isDebugMode) {
 
     // ---- Laravel AI文章校正 ----
     laravel_aiRecordEditer_models: () => ipcRenderer.invoke("laravel:ai-record-editer:models"),
+    laravel_fsoaip_records: (data) => ipcRenderer.invoke("laravel:ai-record-editer:fsoaip:records", data),
+    laravel_fsoaip_models: () => ipcRenderer.invoke("laravel:ai-record-editer:fsoaip:models"),
+    laravel_fsoaip_generate: (data) => ipcRenderer.invoke("laravel:ai-record-editer:fsoaip:generate", data),
     laravel_aiRecordEditer_correctPersonalRecord: (data = {}) =>
       ipcRenderer.invoke(
         "laravel:ai-record-editer:personal-record:correct",

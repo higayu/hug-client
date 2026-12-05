@@ -37,6 +37,11 @@ export const NAV_ITEMS = [
     label: '個人記録',
   },
   {
+    id: AI_INQUIRY_SCREENS.AI_RECORD_EDITER,
+    icon: FileEdit,
+    label: 'F-SOAIP作成',
+  },
+  {
     id: AI_INQUIRY_SCREENS.HEALTH_ANALYSIS,
     icon: Activity,
     label: '健康分析',

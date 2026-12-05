@@ -2,7 +2,7 @@
 
 import { useAppState } from '@/AppStateContext'
 
-import AiRecordEditer from './Pages/AiRecordEditer'
+import AiFsoaipEditer from './Pages/AiFsoaipEditer'
 import ChatPage from './Pages/ChatPage'
 import DashboardPage from './Pages/DashboardPage'
 import HealthAnalysisDashboard from './Pages/HealthAnalysisDashboard'
@@ -21,7 +21,7 @@ export const MainContainer = () => {
         return <DashboardPage />
 
       case 'aiRecordEditer':
-        return <AiRecordEditer />
+        return <AiFsoaipEditer />
 
       case 'personalRecord':
         return <PersonalRecordPage />
