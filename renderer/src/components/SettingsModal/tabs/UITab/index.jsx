@@ -51,11 +51,6 @@ const createFormState = (iniState) => {
     iniState?.appSettings?.ui ?? {}
 
   return {
-    theme:
-      ui.theme === 'dark'
-        ? 'dark'
-        : 'light',
-
     language:
       ui.language === 'en'
         ? 'en'
@@ -148,7 +143,7 @@ function UITab() {
       const nextUi = {
         ...currentUi,
 
-        theme: form.theme,
+        theme: 'light',
         language: form.language,
 
         showCloseButtons:
@@ -287,31 +282,6 @@ function UITab() {
       </h3>
 
       <div className="mb-6">
-        <div className="mb-3 flex items-center py-2">
-          <label
-            htmlFor="theme-select"
-            className="min-w-[120px] font-medium text-gray-700"
-          >
-            テーマ:
-          </label>
-
-          <select
-            id="theme-select"
-            name="theme"
-            value={form.theme}
-            onChange={handleChange}
-            className="max-w-[200px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
-          >
-            <option value="light">
-              ライト
-            </option>
-
-            <option value="dark">
-              ダーク
-            </option>
-          </select>
-        </div>
-
         <div className="mb-3 flex items-center py-2">
           <label
             htmlFor="language-select"
