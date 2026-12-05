@@ -1525,6 +1525,12 @@ const laravelApiClient = {
   /**
    * 汎用POST。
    */
+  put: async (path, data = {}, config = {}) => {
+    prepareRequest();
+    const response = await laravelAxiosInstance.put(path, data, config);
+    return response.data;
+  },
+
   post:
     async (
       path,

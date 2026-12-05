@@ -343,6 +343,8 @@ function createElectronApi(ipcRenderer, isDebugMode) {
 
     laravel_ai_chat_message: (data) =>
       ipcRenderer.invoke("laravel:ai-chat:message", data),
+    laravel_ai_chat_models: () => ipcRenderer.invoke("laravel:ai-chat:models"),
+    laravel_ai_chat_selectModel: (aiTypeId) => ipcRenderer.invoke("laravel:ai-chat:select-model", aiTypeId),
 
     laravel_ai_settings: () => ipcRenderer.invoke("laravel:ai:settings"),
     laravel_ai_updateDefaultModel: (featureCode, aiTypeId) => ipcRenderer.invoke("laravel:ai:update-default-model", { feature_code: featureCode, ai_type_id: aiTypeId }),

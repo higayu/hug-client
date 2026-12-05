@@ -7,6 +7,7 @@ import {
 import { useAppState } from '@/AppStateContext';
 import { useServiceRecord } from '@/hooks/useServiceRecord';
 import SelectionPanel from './SelectionPanel';
+import ModelSelector from './ModelSelector';
 
 const getFacilityId = (facility) => facility?.facility_id ?? facility?.id ?? null;
 const getChildId = (child) => child?.child_id ?? child?.children_id ?? child?.id ?? null;
@@ -110,6 +111,7 @@ export default function ChatPage({
   const [conversationId, setConversationId] = useState(null);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isModelSaving, setIsModelSaving] = useState(false);
 
   const messagesEndRef = useRef(null);
 
@@ -275,7 +277,7 @@ export default function ChatPage({
   };
 
   const handleSendMessage = async () => {
-    if (!inputValue.trim() || isLoading) {
+    if (!inputValue.trim() || isLoading || isModelSaving) {
       return;
     }
 
@@ -389,6 +391,7 @@ export default function ChatPage({
         </p>
       </header>
 
+      <ModelSelector disabled={isLoading} onBusyChange={setIsModelSaving} />
       {step === 'selection' ? (
         <div className="card chat-selection-card">
           <h2 className="mb-4">対象データ選択</h2>
@@ -443,7 +446,7 @@ export default function ChatPage({
           messages={messages}
           messagesEndRef={messagesEndRef}
           inputValue={inputValue}
-          isLoading={isLoading}
+          isLoading={isLoading || isModelSaving}
           onBack={() => setStep('selection')}
           onInputChange={setInputValue}
           onSendMessage={handleSendMessage}

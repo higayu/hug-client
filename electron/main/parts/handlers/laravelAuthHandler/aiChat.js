@@ -4,7 +4,7 @@ const { formatError, unwrapData } = require("./auth/utils");
 
 async function sendMessage(payload = {}) {
   const result = await executeAuthenticatedOperation(
-    () => laravelApiClient.post("/ai-chat/messages", payload),
+    () => laravelApiClient.post("/ai-chat/messages", payload, { timeout: 5 * 60 * 1000 }),
     "AIチャットへの送信に失敗しました。",
   );
 
@@ -63,6 +63,25 @@ const checkConnectionHandler = async (_event, payload = {}) => {
 };
 
 module.exports = {
+  modelsHandler: async () => {
+    const result = await executeAuthenticatedOperation(
+      () => laravelApiClient.get("/ai-chat/models"),
+      "チャットモデルを取得できませんでした。",
+    );
+    if (result?.success === false) return result;
+    return { success: true, data: unwrapData(result) };
+  },
+  selectModelHandler: async (_event, aiTypeId) => {
+    if (!Number.isSafeInteger(aiTypeId) || aiTypeId <= 0) {
+      return { success: false, message: "AIモデルの指定が不正です。" };
+    }
+    const result = await executeAuthenticatedOperation(
+      () => laravelApiClient.put("/ai-chat/model", { ai_type_id: aiTypeId }),
+      "チャットモデルを変更できませんでした。",
+    );
+    if (result?.success === false) return result;
+    return { success: true, data: unwrapData(result) };
+  },
   chartsHandler: async (_event, params = {}) => {
     try {
       const days = Number(params?.days ?? 30);

@@ -275,6 +275,8 @@ var require_electronApi = __commonJS({
         laravel_procedure_upsertAiPrompt: (data) => ipcRenderer2.invoke("laravel:procedure:upsert-ai-prompt", data),
         laravel_aiRecordEditer_correctPersonalRecordWithPlan: (data = {}) => ipcRenderer2.invoke("laravel:ai-record-editer:personal-record:with-plan:correct", data),
         laravel_ai_chat_message: (data) => ipcRenderer2.invoke("laravel:ai-chat:message", data),
+        laravel_ai_chat_models: () => ipcRenderer2.invoke("laravel:ai-chat:models"),
+        laravel_ai_chat_selectModel: (aiTypeId) => ipcRenderer2.invoke("laravel:ai-chat:select-model", aiTypeId),
         laravel_ai_settings: () => ipcRenderer2.invoke("laravel:ai:settings"),
         laravel_ai_updateDefaultModel: (featureCode, aiTypeId) => ipcRenderer2.invoke("laravel:ai:update-default-model", { feature_code: featureCode, ai_type_id: aiTypeId }),
         laravel_ai_usageCharts: (params = {}) => ipcRenderer2.invoke("laravel:ai:usage-charts", params),

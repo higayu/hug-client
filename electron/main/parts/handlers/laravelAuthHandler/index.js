@@ -70,6 +70,8 @@ const IPC_CHANNELS = [
   "laravel:procedure:upsert-ai-prompt",
   "laravel:procedure:upsert-managers2",
   "laravel:ai-chat:message",
+  "laravel:ai-chat:models",
+  "laravel:ai-chat:select-model",
   "laravel:ai-record-editer:models",
   "laravel:ai:settings",
   "laravel:ai:update-default-model",
@@ -433,6 +435,8 @@ function registerLaravelAuthHandlers(
 
   ipcMain.handle("laravel:ai-record-editer:models", aiRecordEditer.modelsHandler);
   ipcMain.handle("laravel:ai:settings", aiChat.settingsHandler);
+  ipcMain.handle("laravel:ai-chat:models", aiChat.modelsHandler);
+  ipcMain.handle("laravel:ai-chat:select-model", aiChat.selectModelHandler);
   ipcMain.handle("laravel:ai:update-default-model", aiChat.updateDefaultModelHandler);
   ipcMain.handle("laravel:ai:usage-charts", aiChat.chartsHandler);
 
