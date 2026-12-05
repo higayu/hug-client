@@ -50,6 +50,11 @@ const BASE_TABS = [
   },
   { id: 'ai', label: 'AI設定', component: AiSetting },
   {
+    id: 'ui',
+    label: 'UI設定',
+    component: UITab,
+  },
+  {
     id: 'prompt',
     label: 'Prompt編集',
     component: PromptTab,
@@ -92,11 +97,6 @@ const DEBUG_TABS = [
     id: 'url',
     label: 'URL設定',
     component: UrlTab,
-  },
-  {
-    id: 'ui',
-    label: 'UI設定',
-    component: UITab,
   },
   {
     id: 'window',

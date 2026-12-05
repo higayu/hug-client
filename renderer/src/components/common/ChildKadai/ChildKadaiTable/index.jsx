@@ -13,6 +13,18 @@ ModuleRegistry.registerModules([AllCommunityModule])
 
 const asArray = (value) => Array.isArray(value) ? value : []
 
+const asNumber = (value) => {
+  if (value == null || String(value).trim() === '') return null
+  const number = Number(value)
+  return Number.isFinite(number) ? number : null
+}
+
+const bestValueStyle = (value, bestValue) => (
+  bestValue !== null && asNumber(value) === bestValue
+    ? { color: '#2563eb', fontWeight: 700 }
+    : { color: 'inherit', fontWeight: 'normal' }
+)
+
 const formatDate = (value) => {
   if (!value) return ''
 
@@ -80,6 +92,18 @@ function ChildKadaiTable({
     recordTypes,
   ])
 
+  const { maxScore, minMistakes } = useMemo(() => {
+    let maxScore = null
+    let minMistakes = null
+    for (const row of rowData) {
+      const score = asNumber(row.score)
+      const mistakes = asNumber(row.mistakes)
+      if (score !== null && (maxScore === null || score > maxScore)) maxScore = score
+      if (mistakes !== null && (minMistakes === null || mistakes < minMistakes)) minMistakes = mistakes
+    }
+    return { maxScore, minMistakes }
+  }, [rowData])
+
   const columnDefs = useMemo(() => [
     {
       headerName: '編集',
@@ -111,6 +135,7 @@ function ChildKadaiTable({
     {
       headerName: '点数',
       field: 'score',
+      cellStyle: ({ value }) => bestValueStyle(value, maxScore),
       type: 'numericColumn',
       width: 90,
       minWidth: 80,
@@ -119,6 +144,7 @@ function ChildKadaiTable({
     {
       headerName: 'ミス数',
       field: 'mistakes',
+      cellStyle: ({ value }) => bestValueStyle(value, minMistakes),
       type: 'numericColumn',
       width: 95,
       minWidth: 85,
@@ -150,7 +176,7 @@ function ChildKadaiTable({
       flex: 1.4,
       minWidth: 220,
     },
-  ], [onDelete, onEdit])
+  ], [onDelete, onEdit, maxScore, minMistakes])
 
   const defaultColDef = useMemo(() => ({
     sortable: true,
