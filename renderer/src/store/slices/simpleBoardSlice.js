@@ -47,7 +47,29 @@ const simpleBoardSlice = createSlice({
       state.activeSpaceId = '';
     },
     syncSelectedChildren: (state, action) => {
-      for (const row of action.payload) {
+      const rows = Array.isArray(action.payload) ? action.payload : [];
+      const currentRowIds = new Set(rows.map((row) => row.rId));
+      const removedRowIds = state.selectedRowIds.filter(
+        (rowId) => !currentRowIds.has(rowId),
+      );
+
+      if (removedRowIds.length > 0) {
+        state.selectedRowIds = state.selectedRowIds.filter(
+          (rowId) => currentRowIds.has(rowId),
+        );
+
+        for (const rowId of removedRowIds) {
+          delete state.spaces[getSimpleBoardSpaceId(rowId)];
+        }
+
+        if (!state.spaces[state.activeSpaceId]) {
+          state.activeSpaceId = state.selectedRowIds.length
+            ? getSimpleBoardSpaceId(state.selectedRowIds[0])
+            : '';
+        }
+      }
+
+      for (const row of rows) {
         const space = state.spaces[getSimpleBoardSpaceId(row.rId)];
         if (!space) continue;
         if (space.childId !== row.childId) {
