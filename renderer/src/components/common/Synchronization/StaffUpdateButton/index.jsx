@@ -1,3 +1,4 @@
+import CatLoadingDialog from '@/components/ui/CatLoadingDialog'
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
@@ -149,6 +150,8 @@ export default function StaffUpdateButton({
   };
 
   return (
+    <>
+      <CatLoadingDialog open={isLoading} title="職員データを同期しています" message={label} />
     <button
       type="button"
       onClick={handleClick}
@@ -186,5 +189,6 @@ export default function StaffUpdateButton({
 
       <span>{label}</span>
     </button>
+    </>
   );
 }

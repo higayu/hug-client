@@ -1,3 +1,4 @@
+import CatLoadingDialog from '@/components/ui/CatLoadingDialog'
 // main/parts/handlers/hug/ChildrenUpdateButton/index.jsx
 import { useState } from "react"
 import { useSelector } from "react-redux"
@@ -163,6 +164,8 @@ export default function ChildrenUpdateButton({
   }
 
 return (
+    <>
+      <CatLoadingDialog open={isLoading} title="児童データを同期しています" message={label} />
   <button
     type="button"
     onClick={handleClick}
@@ -179,5 +182,6 @@ return (
       <span>{label}</span>
     </span>
   </button>
+    </>
 )
 }

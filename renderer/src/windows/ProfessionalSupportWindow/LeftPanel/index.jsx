@@ -1,3 +1,4 @@
+import CatLoadingDialog from '@/components/ui/CatLoadingDialog'
 import { useCallback, useState } from 'react'
 
 import { useAppState } from '@/AppStateContext'
@@ -41,6 +42,7 @@ export default function LeftPanel({
   onSyncCompleted,
 }) {
   const { DEBUG_FLG } = useAppState()
+  const [recordBusy, setRecordBusy] = useState(null)
   const [activeTab, setActiveTab] = useState('comparison')
   const [personalRecordResult, setPersonalRecordResult] = useState(null)
   const [personalRecordRefreshKey, setPersonalRecordRefreshKey] = useState(0)
@@ -75,6 +77,11 @@ export default function LeftPanel({
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">
+      <CatLoadingDialog
+        open={Boolean(recordBusy || syncing || comparisonLoading)}
+        title={recordBusy ? "個人記録を更新しています" : syncing ? "専門的支援を同期しています" : "月次データを取得しています"}
+        message={recordBusy?.label || (syncing ? progressText : "しばらくお待ちください")}
+      />
       <div className="border-b border-gray-100 px-4 py-2">
         <div className="flex flex-wrap items-start gap-2">
           <ProfessionalSupportAutoSync
@@ -110,6 +117,7 @@ export default function LeftPanel({
               year={year}
               month={month}
               showInlineResult={false}
+              onBusyChange={setRecordBusy}
               onResultChange={handlePersonalRecordResultChange}
               onSyncCompleted={handlePersonalRecordSyncCompleted}
             />

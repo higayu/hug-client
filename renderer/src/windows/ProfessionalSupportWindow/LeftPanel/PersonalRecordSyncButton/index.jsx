@@ -32,6 +32,7 @@ export default function PersonalRecordSyncButton({
   showInlineResult = true,
   onResultChange,
   onSyncCompleted,
+  onBusyChange,
 }) {
   const { STAFF_ID } = useAppState()
 
@@ -210,6 +211,7 @@ export default function PersonalRecordSyncButton({
           facilityId={facilityId}
           year={year}
           month={month}
+          onBusyChange={onBusyChange}
           setLoading={setLoading}
           setSending={setSending}
           setError={setError}

@@ -181,12 +181,19 @@ export default function AllSyncButton({
   setData,
   setSendError,
   setSendResult,
+  onBusyChange,
 }) {
   const localRange = usePersonalRecordRange(year, month, facilityIdProp)
   const range = localRange
   const [isRunning, setIsRunning] = useState(false)
   const [label, setLabel] = useState(DEFAULT_LABEL)
   const labelResetTimerRef = useRef(null)
+
+  useEffect(() => {
+    onBusyChange?.(isRunning ? { label } : null)
+  }, [isRunning, label, onBusyChange])
+
+  useEffect(() => () => onBusyChange?.(null), [onBusyChange])
 
   const storeFacilityId = useSelector(selectFacilityId)
   const facilityId = facilityIdProp ?? storeFacilityId
