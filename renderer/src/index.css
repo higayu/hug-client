@@ -15,7 +15,7 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Keep text fields consistent regardless of the OS theme or local field styles. */
+/* === 入力フィールドの色指定（textareaは対象外） === */
 input:not([type]),
 input[type="text"],
 input[type="search"],
@@ -28,8 +28,7 @@ input[type="date"],
 input[type="datetime-local"],
 input[type="month"],
 input[type="week"],
-input[type="time"],
-textarea {
+input[type="time"] {
   color-scheme: light;
   background-color: #ffffff !important;
   color: #000000 !important;
@@ -74,7 +73,6 @@ body {
   border-right: 1px solid #ccc;
 }
 
-
 /* === アクティブタブ === */
 .active-tab {
   background: linear-gradient(180deg, #b3e5fc, #4f79f7);
@@ -117,5 +115,4 @@ body {
     opacity: 1 !important;
     cursor: not-allowed !important;
   }
-  
 }

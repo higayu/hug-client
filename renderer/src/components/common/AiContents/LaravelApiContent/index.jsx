@@ -1,6 +1,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useToast } from "@/utils/notifications.jsx";
+import CatLoadingDialog from "@/components/ui/CatLoadingDialog";
 import PromptPanel from "./PromptPanel";
 import { AI_PROMPT_COMPONENT_MAP } from "./PromptBox";
 import { sendPromptToLaravelApi } from "./send/sendPromptToLaravelApi";
@@ -194,6 +195,7 @@ export default function LaravelApiContent({
   const [selectedModelId, setSelectedModelId] = useState("");
   const [modelSettings, setModelSettings] = useState(null);
   const [modelBusy, setModelBusy] = useState(true);
+  const [pendingAiRequests, setPendingAiRequests] = useState(0);
   const [modelError, setModelError] = useState("");
 
   const loadModels = useCallback(async () => {
@@ -238,9 +240,10 @@ export default function LaravelApiContent({
       // ------------------------------------------
 
       if (modelBusy) throw new Error("AIモデルの設定が完了するまでお待ちください。");
-      showInfoToast("Laravel API に送信中…");
+      setPendingAiRequests((count) => count + 1);
 
       try {
+        showInfoToast("Laravel API に送信中…");
         // ------------------------------------------
         // API送信
         // ------------------------------------------
@@ -329,6 +332,8 @@ export default function LaravelApiContent({
         }
 
         throw propagatedError;
+      } finally {
+        setPendingAiRequests((count) => Math.max(0, count - 1));
       }
     },
     [modelBusy, selectedModelId, showErrorToast, showInfoToast, showSuccessToast]
@@ -386,6 +391,11 @@ export default function LaravelApiContent({
         <p className="text-xs text-gray-600">選択はこの画面での一時利用です。標準モデルはFilamentで設定します。</p>
         {modelError && <p role="alert" className="text-sm text-red-600">{modelError} <button type="button" disabled={modelBusy} onClick={loadModels} className="underline">再取得</button></p>}
       </div>
+      <CatLoadingDialog
+        open={pendingAiRequests > 0}
+        title="AI文章校正中"
+        message="AIからの応答を待っています。しばらくお待ちください。"
+      />
       <PromptPanel
         spaceId={spaceId}
         componentMap={AI_PROMPT_COMPONENT_MAP}
