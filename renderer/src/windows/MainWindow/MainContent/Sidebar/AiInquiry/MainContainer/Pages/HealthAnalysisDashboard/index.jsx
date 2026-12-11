@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAppState } from '@/AppStateContext';
 import { useChilledSpace } from '@/hooks/useChilledSpace';
 import SelectionPanel from './SelectionPanel';
+import CatLoadingDialog from '@/components/ui/CatLoadingDialog';
 
 const getFacilityId = (facility) => facility?.facility_id ?? facility?.id ?? null;
 const getChildId = (child) => child?.child_id ?? child?.children_id ?? child?.id ?? null;
@@ -80,6 +81,7 @@ export default function HealthAnalysisDashboard(){
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [state, setState] = useState({
     loading: false,
+    loadingMessage: '',
     error: null,
     result: null,
     statistics: null,
@@ -106,7 +108,12 @@ export default function HealthAnalysisDashboard(){
       return;
     }
 
-    setState((prev) => ({ ...prev, loading: true, error: null }));
+    setState((prev) => ({
+      ...prev,
+      loading: true,
+      loadingMessage: 'AIで健康記録を分析しています。',
+      error: null,
+    }));
 
     try {
       const api = window.electronAPI;
@@ -126,6 +133,11 @@ export default function HealthAnalysisDashboard(){
           getResponseErrorMessage(analysisResponse, '健康分析に失敗しました。'),
         );
       }
+
+      setState((prev) => ({
+        ...prev,
+        loadingMessage: '分析結果・統計情報を取得しています。',
+      }));
 
       const [statisticsResponse, abnormalResponse, logsResponse] =
         await Promise.all([
@@ -162,12 +174,17 @@ export default function HealthAnalysisDashboard(){
         error: error?.message || '健康分析データの取得に失敗しました。',
       }));
     } finally {
-      setState((prev) => ({ ...prev, loading: false }));
+      setState((prev) => ({ ...prev, loading: false, loadingMessage: '' }));
     }
   };
 
   return (
     <div className="w-full">
+      <CatLoadingDialog
+        open={state.loading}
+        title="健康分析を実行しています"
+        message={state.loadingMessage}
+      />
       <header className="mb-6">
         <h1>健康分析ダッシュボード</h1>
         <p style={{ color: 'var(--text-light)' }}>
