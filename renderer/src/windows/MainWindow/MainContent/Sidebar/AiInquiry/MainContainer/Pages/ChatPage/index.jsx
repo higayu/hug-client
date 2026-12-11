@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import CatLoadingDialog from '@/components/ui/CatLoadingDialog';
 import CatBot from './CatBot';
 import ChatPanel from './components/ChatPanel';
 import {
@@ -302,6 +303,7 @@ export default function ChatPage({
       {
         id: loadingId,
         sender: 'ai',
+        status: 'pending',
         text: '考え中...',
       },
     ]);
@@ -339,6 +341,7 @@ export default function ChatPage({
             ? {
                 ...message,
                 text: response?.message ?? 'AIからの応答が空でした。',
+                status: 'complete',
               }
             : message,
         ),
@@ -352,6 +355,7 @@ export default function ChatPage({
                 text:
                   error?.message ??
                   'AIへの送信に失敗しました。時間をおいて再度お試しください。',
+                status: 'error',
               }
             : message,
         ),
@@ -375,6 +379,11 @@ export default function ChatPage({
         height: '100%',
       }}
     >
+      <CatLoadingDialog
+        open={isLoading}
+        title="AIチャット応答待ち"
+        message="AIからの応答を待っています。"
+      />
       <header className="mb-6">
         <div className="flex items-center gap-2">
           <CatBot className="h-[30px] w-[30px]" />

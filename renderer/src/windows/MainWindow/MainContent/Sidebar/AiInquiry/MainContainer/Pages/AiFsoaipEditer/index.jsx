@@ -1,5 +1,6 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAppState } from '@/AppStateContext'
+import CatLoadingDialog from '@/components/ui/CatLoadingDialog'
 import ModelSelector from './ModelSelector'
 
 const today = () => new Date().toLocaleDateString('sv-SE')
@@ -30,6 +31,8 @@ export default function AiFsoaipEditer() {
   const [results, setResults] = useState({})
   const [loading, setLoading] = useState(false)
   const [running, setRunning] = useState(false)
+  const [batch, setBatch] = useState({ total: 0, completed: 0, date: '' })
+  const [stopRequested, setStopRequested] = useState(false)
   const [aiTypeId, setAiTypeId] = useState('')
   const [modelReady, setModelReady] = useState(false)
   const [error, setError] = useState('')
@@ -89,11 +92,15 @@ export default function AiFsoaipEditer() {
   async function generate() {
     if (busy.current || !selectedRecords.length || !modelReady) return
     busy.current = true; stop.current = false
+    setStopRequested(false)
+    setBatch({ total: selectedRecords.length, completed: 0, date: '' })
     setRunning(true); setError(''); setSummary('')
     const targets = [...selectedRecords]
     let done = 0; let failed = 0; let skipped = 0
+    try {
     for (const record of targets) {
       if (stop.current) break
+      setBatch({ total: targets.length, completed: done + failed + skipped, date: record.served_date })
       setResults((previous) => ({ ...previous, [record.id]: { status: 'running', text: '作成中...' } }))
       try {
         const data = await request('generate', {
@@ -115,8 +122,11 @@ export default function AiFsoaipEditer() {
       } catch (err) {
         failed += 1
         if (mounted.current) setResults((previous) => ({ ...previous, [record.id]: { status: 'failed', text: err.message } }))
+      } finally {
+        if (mounted.current) setBatch({ total: targets.length, completed: done + failed + skipped, date: record.served_date })
       }
     }
+    } finally {
     busy.current = false
     if (mounted.current) {
       setRunning(false)
@@ -124,9 +134,28 @@ export default function AiFsoaipEditer() {
     }
   }
 
+  }
+
+  function requestStop() {
+    stop.current = true
+    setStopRequested(true)
+    setSummary('処理中の1件が完了した後に停止します。')
+  }
+
   const inputClass = 'rounded border border-gray-300 bg-white px-3 py-2 text-sm'
   return (
     <div className="h-full overflow-y-auto p-6 space-y-5">
+      <CatLoadingDialog
+        open={running}
+        title="AIでF-SOAIPを作成しています"
+        message={stopRequested ? '現在の1件が完了した後に停止します。' : `${batch.date || '準備中'} / 処理済み ${batch.completed} / ${batch.total}件`}
+        progress={batch.total ? batch.completed / batch.total * 100 : null}
+      >
+        <button type="button" disabled={stopRequested} onClick={requestStop}
+          className="mt-4 rounded border px-4 py-2 text-sm disabled:opacity-50">
+          {stopRequested ? '停止待ち…' : '現在の1件が完了したら停止'}
+        </button>
+      </CatLoadingDialog>
       <h1 className="text-xl font-bold">F-SOAIPの手動作成</h1>
       <p className="text-sm text-gray-600">期間と児童を指定し、個人記録から作成対象を選択してください。選んだ記録ごとにF-SOAIPを作成し、下書きとして保存します。</p>
       <ModelSelector disabled={running || loading} value={aiTypeId} onChange={setAiTypeId} onReadyChange={setModelReady} />
@@ -159,7 +188,7 @@ export default function AiFsoaipEditer() {
         <button disabled={running || loading || !available.length} className="text-blue-700 disabled:opacity-50" onClick={() => setSelected(allSelected ? [] : available.map((record) => record.id))}>{allSelected ? '選択を解除' : '未作成をすべて選択'}</button>
         <button disabled={running || loading || !selectedRecords.length || !modelReady} className="rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50" onClick={generate}>選択した{selectedRecords.length}件を作成</button>
         </>}
-        {running && <button className="rounded border px-4 py-2" onClick={() => { stop.current = true; setSummary('処理中の1件が完了した後に停止します。') }}>停止</button>}
+        {running && <button className="rounded border px-4 py-2" onClick={requestStop} disabled={stopRequested}>停止</button>}
       </div>
       {view === 'saved' && (
         <section className="space-y-3" aria-label="保存済みのF-SOAIP一覧">
