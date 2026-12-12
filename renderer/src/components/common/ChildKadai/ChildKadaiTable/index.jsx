@@ -46,7 +46,10 @@ function ChildKadaiTable({
   onCategoryChange,
   recordTypeId,
   onRecordTypeChange,
-  onLoad,
+  mode = "type",
+  onModeChange,
+  date,
+  onDateChange,
   onCreate,
   onEdit,
   onDelete,
@@ -64,10 +67,7 @@ function ChildKadaiTable({
     (type) => String(type.id) === String(recordTypeId),
   )
   const effectiveCategoryId = selectedRecordType?.category_id ?? categoryId
-  const selectedCategory = categories.find(
-    (category) => String(category.id) === String(effectiveCategoryId),
-  )
-  const isExamCategory = (selectedCategory?.name ?? selectedRecordType?.category_name) === '検定'
+  const isMemoFirstCategory = [2, 3].includes(Number(effectiveCategoryId))
 
   const facilities = asArray(databaseState?.facilitys)
   const childTypes = asArray(databaseState?.children_type)
@@ -89,12 +89,14 @@ function ChildKadaiTable({
 
         return {
           ...record,
+          record_type_name: record.record_type_name ?? recordTypes.find(t => Number(t.id) === Number(record.record_type_id))?.name ?? "",
+          category_name: recordTypes.find(t => Number(t.id) === Number(record.record_type_id))?.category_name ?? categories.find(c => Number(c.id) === Number(recordTypes.find(t => Number(t.id) === Number(record.record_type_id))?.category_id))?.name ?? "未分類",
           child_type_name: childTypeById.get(Number(child?.children_type_id))?.name ?? '',
           facility_name: facilityById.get(Number(record.facility_id))?.name ?? '',
         }
       })
       .filter((row) => Number(row.children_id) === Number(selectedChildId))
-      .filter((row) => Number(row.record_type_id) === Number(recordTypeId))
+      .filter((row) => mode === "date" ? String(row.date).slice(0, 10) === date : Number(row.record_type_id) === Number(recordTypeId))
   }, [
     FACILITY_ID,
     childRecords,
@@ -103,7 +105,7 @@ function ChildKadaiTable({
     facilities,
     selectedChildId,
     recordTypeId,
-    recordTypes,
+    recordTypes, categories, mode, date,
   ])
 
   const { maxScore, minMistakes } = useMemo(() => {
@@ -150,7 +152,7 @@ function ChildKadaiTable({
       {
         headerName: '点数',
         field: 'score',
-        cellStyle: ({ value }) => bestValueStyle(value, maxScore),
+        cellStyle: ({ value }) => bestValueStyle(value, mode === "type" ? maxScore : null),
         type: 'numericColumn',
         width: 90,
         minWidth: 80,
@@ -159,7 +161,7 @@ function ChildKadaiTable({
       {
         headerName: 'ミス数',
         field: 'mistakes',
-        cellStyle: ({ value }) => bestValueStyle(value, minMistakes),
+        cellStyle: ({ value }) => bestValueStyle(value, mode === "type" ? minMistakes : null),
         type: 'numericColumn',
         width: 95,
         minWidth: 85,
@@ -193,7 +195,9 @@ function ChildKadaiTable({
       },
     ]
 
-    if (isExamCategory) {
+    if (mode === "date") {
+      columns.splice(3, 0, { headerName: "カテゴリ", field: "category_name", width: 130 }, { headerName: "課題タイプ", field: "record_type_name", width: 240 })
+    } else if (isMemoFirstCategory) {
       const memoIndex = columns.findIndex((column) => column.field === 'memo1')
       const [memoColumn] = columns.splice(memoIndex, 1)
       const dateIndex = columns.findIndex((column) => column.field === 'date')
@@ -201,7 +205,7 @@ function ChildKadaiTable({
     }
 
     return columns
-  }, [onDelete, onEdit, maxScore, minMistakes, isExamCategory])
+  }, [onDelete, onEdit, maxScore, minMistakes, isMemoFirstCategory, mode])
 
   const defaultColDef = useMemo(() => ({
     sortable: true,
@@ -215,34 +219,37 @@ function ChildKadaiTable({
         <h2 className="text-lg font-semibold">児童課題記録一覧</h2>
         <div className="flex items-center gap-3">
           <span className="text-sm text-gray-500">{rowData.length}件</span>
-          <button
+          {mode === "type" && <button
             type="button"
             onClick={() => onShowGraph?.({
               childrenId: selectedChildId,
               recordTypeId,
             })}
-            disabled={!recordTypeId}
+            disabled={!categoryId || !recordTypeId}
             className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400"
           >
             グラフ表示
-          </button>
+          </button>}
           <button type="button" onClick={onCreate} className="rounded bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700">
             新規追加
           </button>
         </div>
       </div>
 
+      <div className="mb-3 flex gap-2">{[["type", "課題別表示"], ["date", "日付別表示"]].map(([v, label]) => <button key={v} type="button" aria-pressed={mode === v} onClick={() => onModeChange(v)} className={`rounded border px-4 py-2 ${mode === v ? "bg-blue-600 text-white" : ""}`}>{label}</button>)}</div>
       <ChildKadaiFilter
         selectedChildId={selectedChildId}
         selectedChildName={selectedChild?.name ?? ''}
         filterRecordTypeId={recordTypeId}
         setFilterRecordTypeId={onRecordTypeChange}
-        recordTypes={recordTypes.filter(t => Number(t.facility_id) === Number(FACILITY_ID) && (!categoryId || String(t.category_id ?? "uncategorized") === categoryId))}
+        recordTypes={recordTypes.filter(t => Number(t.facility_id) === Number(FACILITY_ID) && (!categoryId || categoryId === "all" || String(t.category_id ?? "uncategorized") === categoryId))}
         categories={asArray(databaseState?.record_type_categories)}
         categoryId={categoryId}
         onCategoryChange={onCategoryChange}
         loading={recordsLoading || recordTypesLoading}
-        onLoad={onLoad}
+        mode={mode}
+        date={date}
+        onDateChange={onDateChange}
       />
 
       <div style={{ height: 500 }}>

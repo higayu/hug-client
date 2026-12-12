@@ -12,12 +12,12 @@ const today = () => {
   return current.toISOString().slice(0, 10)
 }
 
-function CreateKadai({ initialChildrenId, initialRecordTypeId, initialCategoryId = '', onCancel, onSaved }) {
+function CreateKadai({ initialChildrenId, initialRecordTypeId, initialCategoryId = '', initialDate, onCancel, onSaved }) {
   const { FACILITY_ID, databaseState } = useAppState()
   const [form, setForm] = useState(() => ({
     children_id: initialChildrenId ?? '',
     record_type_id: initialRecordTypeId ?? '',
-    date: today(),
+    date: initialDate || today(),
     score: '',
     mistakes: '',
     facility_id: FACILITY_ID || '',

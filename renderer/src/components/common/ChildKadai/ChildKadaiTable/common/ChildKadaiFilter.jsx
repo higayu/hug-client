@@ -8,7 +8,7 @@ function ChildKadaiFilter({
   categoryId = "",
   onCategoryChange,
   loading,
-  onLoad,
+  mode, date, onDateChange,
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-end gap-4">
@@ -19,10 +19,12 @@ function ChildKadaiFilter({
         </div>
       </div>
 
+      {mode === "date" ? <label className="text-sm font-medium">対象日付<input type="date" value={date} onChange={e => onDateChange(e.target.value)} className="ml-2 rounded border px-3 py-1" /></label> : <>
       <label className="text-sm font-medium">
         <span className="mb-1 block">課題分類</span>
-        <select value={categoryId} disabled={loading} onChange={e => onCategoryChange?.(e.target.value)} className="w-40 rounded border px-3 py-1">
-          <option value="">すべて</option>
+        <select value={categoryId} onChange={e => onCategoryChange?.(e.target.value)} className="w-40 rounded border px-3 py-1">
+          <option value="">選択してください</option>
+          <option value="all">すべて</option>
           {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           <option value="uncategorized">未分類</option>
         </select>
@@ -30,7 +32,7 @@ function ChildKadaiFilter({
       <label className="text-sm font-medium">
         <span className="mb-1 block">課題のタイプ</span>
         <select
-          disabled={loading}
+          disabled={!categoryId}
           value={filterRecordTypeId}
           onChange={(event) => setFilterRecordTypeId(event.target.value)}
           className="w-48 rounded border px-3 py-1"
@@ -44,14 +46,8 @@ function ChildKadaiFilter({
         </select>
       </label>
 
-      <button
-        type="button"
-        onClick={onLoad}
-        disabled={!filterRecordTypeId || loading}
-        className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400"
-      >
-        {loading ? '取得中...' : '取得する'}
-      </button>
+      </>}
+      {loading && <span className="text-sm">取得中...</span>}
     </div>
   )
 }

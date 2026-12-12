@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useDispatch, useSelector } from 'react-redux'
 import { useAppState } from '@/AppStateContext'
@@ -16,7 +16,7 @@ import deleteChildKadai from './ChildKadaiTable/TableRow/function/DeleteChildKad
 function ChildKadai({ spaceId, selectedChildId: childId }) {
   const spaceChildId = useSelector(selectSpaceChildId(spaceId))
   const selectedChildId = childId ?? spaceChildId
-  const { FACILITY_ID } = useAppState()
+  const { FACILITY_ID, databaseState } = useAppState()
   const dispatch = useDispatch()
   const [recordTypesLoading, setRecordTypesLoading] = useState(false)
   const [recordTypesError, setRecordTypesError] = useState('')
@@ -30,36 +30,40 @@ function ChildKadai({ spaceId, selectedChildId: childId }) {
   const [categoryId, setCategoryId] = useState('')
   const [recordTypeId, setRecordTypeId] = useState('')
 
-  const loadRecords = useCallback(async (selectedRecordTypeId = recordTypeId) => {
-    if (!selectedChildId) {
-      setRecords([])
-      setLoading(false)
-      setError('')
-      return
-    }
-
-    if (!selectedRecordTypeId) {
-      setRecords([])
-      setError('課題のタイプを選択してください。')
-      return
-    }
-
+  const [mode, setMode] = useState('type')
+  const [date, setDate] = useState(() => {
+    const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
+    return d.toISOString().slice(0, 10)
+  })
+  const [revision, setRevision] = useState(0)
+  const requestId = useRef(0)
+  const types = databaseState?.record_types
+  useEffect(() => {
+    const id = ++requestId.current
+    setRecords([]); setError(''); setLoading(false)
+    if (!selectedChildId || !FACILITY_ID || recordTypesLoading || recordTypesError) return
+    const facilityTypes = (types ?? []).filter(t => Number(t.facility_id) === Number(FACILITY_ID))
+    const ids = mode === 'date' ? (date ? facilityTypes.map(t => t.id) : []) :
+      (categoryId && facilityTypes.some(t => String(t.id) === String(recordTypeId) && (categoryId === 'all' || String(t.category_id ?? 'uncategorized') === categoryId)) ? [recordTypeId] : [])
+    if (!ids.length) return
     setLoading(true)
-    setError('')
-
-    try {
-      setRecords(await getChildKadaiGraph({
-        childrenId: selectedChildId,
-        recordTypeId: selectedRecordTypeId,
-      }))
-    } catch (loadError) {
-      console.error('[ChildKadai] records load failed:', loadError)
-      setRecords([])
-      setError(loadError?.message || '課題記録の取得に失敗しました。')
-    } finally {
-      setLoading(false)
+    const run = async () => {
+      try {
+        const rows = []
+        for (const recordTypeId of ids) {
+          if (requestId.current !== id) return
+          rows.push(...await getChildKadaiGraph({ childrenId: selectedChildId, recordTypeId }))
+        }
+        if (requestId.current === id) setRecords(rows.filter(r => Number(r.facility_id) === Number(FACILITY_ID) && (mode !== 'date' || String(r.date).slice(0, 10) === date)))
+      } catch (e) {
+        if (requestId.current === id) setError(e?.message || '課題記録の取得に失敗しました。')
+      } finally {
+        if (requestId.current === id) setLoading(false)
+      }
     }
-  }, [selectedChildId, recordTypeId])
+    void run()
+    return () => { requestId.current++ }
+  }, [selectedChildId, FACILITY_ID, mode, date, categoryId, recordTypeId, types, recordTypesLoading, recordTypesError, revision])
 
   useEffect(() => {
     setRecords([])
@@ -117,8 +121,8 @@ function ChildKadai({ spaceId, selectedChildId: childId }) {
 
   const handleSaved = useCallback(async () => {
     showTable()
-    await loadRecords()
-  }, [loadRecords, showTable])
+    setRevision(v => v + 1)
+  }, [showTable])
 
   const handleDelete = useCallback(async (record) => {
     if (!window.confirm('この課題記録を削除しますか？')) return
@@ -150,8 +154,9 @@ function ChildKadai({ spaceId, selectedChildId: childId }) {
     return (
       <CreateKadai
         initialChildrenId={selectedChildId}
-        initialRecordTypeId={recordTypeId}
-        initialCategoryId={categoryId}
+        initialRecordTypeId={mode === "type" ? recordTypeId : ""}
+        initialDate={mode === "date" ? date : undefined}
+        initialCategoryId={mode === "type" && categoryId !== "all" ? categoryId : ""}
         onCancel={showTable}
         onSaved={handleSaved}
       />
@@ -179,7 +184,10 @@ function ChildKadai({ spaceId, selectedChildId: childId }) {
         setRecords([])
         setError('')
       }}
-      onLoad={() => loadRecords()}
+      mode={mode}
+      onModeChange={setMode}
+      date={date}
+      onDateChange={setDate}
       onCreate={() => setCreating(true)}
       onEdit={setEditTarget}
       onDelete={handleDelete}
