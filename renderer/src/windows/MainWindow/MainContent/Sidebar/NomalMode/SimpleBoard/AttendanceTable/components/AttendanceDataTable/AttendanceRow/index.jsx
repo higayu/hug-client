@@ -97,7 +97,7 @@ export default function AttendanceRow({ row, busy, onAction, selected, onToggle,
             selectedChildName={row.name}
             currentYmd={CURRENT_YMD}
             labelName={nameContent}
-            panelClassName="min-w-[220px] text-center text-2xl"
+            panelClassName="min-w-[300px] text-center text-2xl"
             className="block w-full border border-green-500 rounded-full px-1 py-0.5 text-left text-slate-900 bg-transparent hover:bg-sky-50 hover:text-sky-700 hover:scale-100 focus:outline-none focus:ring-2 focus:ring-sky-400"
           />
         ) : (

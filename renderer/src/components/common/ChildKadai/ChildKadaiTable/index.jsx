@@ -36,11 +36,14 @@ const formatDate = (value) => {
 
 function ChildKadaiTable({
   spaceId,
+  selectedChildId: childId,
   childRecords,
   recordsLoading,
   recordsError,
   recordTypesLoading = false,
   recordTypesError = '',
+  categoryId = "",
+  onCategoryChange,
   recordTypeId,
   onRecordTypeChange,
   onLoad,
@@ -50,7 +53,8 @@ function ChildKadaiTable({
   onShowGraph,
 }) {
   const { FACILITY_ID, databaseState } = useAppState()
-  const selectedChildId = useSelector(selectSpaceChildId(spaceId))
+  const spaceChildId = useSelector(selectSpaceChildId(spaceId))
+  const selectedChildId = childId ?? spaceChildId
 
   const children = asArray(databaseState?.children)
   const recordTypes = asArray(databaseState?.record_types)
@@ -212,7 +216,10 @@ function ChildKadaiTable({
         selectedChildName={selectedChild?.name ?? ''}
         filterRecordTypeId={recordTypeId}
         setFilterRecordTypeId={onRecordTypeChange}
-        recordTypes={recordTypes}
+        recordTypes={recordTypes.filter(t => Number(t.facility_id) === Number(FACILITY_ID) && (!categoryId || String(t.category_id ?? "uncategorized") === categoryId))}
+        categories={asArray(databaseState?.record_type_categories)}
+        categoryId={categoryId}
+        onCategoryChange={onCategoryChange}
         loading={recordsLoading || recordTypesLoading}
         onLoad={onLoad}
       />

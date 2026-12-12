@@ -14,6 +14,7 @@ const troubleshootingKnowledge = require("./troubleshootingKnowledge");
 const inquiries = require("./inquiries");
 const personalRecordSyncs = require("./personalRecordSyncs");
 const recordTypes = require("./recordTypes");
+const recordTypeCategories = require("./recordTypeCategories");
 const laravelApiClient = require("../../../../../src/laravelApiClient");
 
 /**
@@ -39,6 +40,7 @@ const IPC_CHANNELS = [
   "laravel-fetch-table-all",
   "laravel-fetch-role-tables",
   "laravel:record-types:list",
+  "laravel:record-type-categories:list",
 
   // ============================================================
   // 一時メモ
@@ -266,6 +268,7 @@ function registerLaravelAuthHandlers(
     };
   });
 
+  ipcMain.handle("laravel:record-type-categories:list", recordTypeCategories.getAllHandler);
   // 施設指定の課題タイプ一覧を個別取得
   ipcMain.handle(
     "laravel:record-types:list",

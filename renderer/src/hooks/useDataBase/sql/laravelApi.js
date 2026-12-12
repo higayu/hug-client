@@ -145,7 +145,16 @@ const createTableCounts = (tables) =>
 
 export const laravelApi = {
   /** 指定施設の課題タイプを個別取得する。失敗時は例外を投げる。 */
-  async getRecordTypes(facilityId) {
+  async getRecordTypeCategories() {
+    const fetcher = window.electronAPI?.laravel_recordTypeCategories_getAll;
+    if (typeof fetcher !== 'function') throw new Error('課題分類APIが公開されていません。');
+    const result = await fetcher();
+    if (result?.success === false) throw new Error(result.message || '課題分類取得に失敗しました。');
+    const data = result?.success === true ? result.data : result;
+    if (!Array.isArray(data)) throw new Error('課題分類APIの応答形式が不正です。');
+    return data;
+  },
+  async getRecordTypes(facilityId, categoryId) {
     const id = Number(facilityId);
     if (!Number.isInteger(id) || id <= 0) {
       throw new Error("課題タイプ取得には有効な施設IDが必要です。");
@@ -157,7 +166,7 @@ export const laravelApi = {
       throw new Error("RecordType個別取得APIがPreloadに公開されていません。");
     }
 
-    const result = await fetcher({ facility_id: id });
+    const result = await fetcher({ facility_id: id, ...(categoryId != null ? { category_id: categoryId } : {}) });
     if (result?.success === false) {
       throw new Error(result.message || result.error || "課題タイプ取得に失敗しました。");
     }

@@ -4,6 +4,9 @@ function ChildKadaiFilter({
   filterRecordTypeId,
   setFilterRecordTypeId,
   recordTypes,
+  categories = [],
+  categoryId = "",
+  onCategoryChange,
   loading,
   onLoad,
 }) {
@@ -17,8 +20,17 @@ function ChildKadaiFilter({
       </div>
 
       <label className="text-sm font-medium">
+        <span className="mb-1 block">課題分類</span>
+        <select value={categoryId} disabled={loading} onChange={e => onCategoryChange?.(e.target.value)} className="w-40 rounded border px-3 py-1">
+          <option value="">すべて</option>
+          {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          <option value="uncategorized">未分類</option>
+        </select>
+      </label>
+      <label className="text-sm font-medium">
         <span className="mb-1 block">課題のタイプ</span>
         <select
+          disabled={loading}
           value={filterRecordTypeId}
           onChange={(event) => setFilterRecordTypeId(event.target.value)}
           className="w-48 rounded border px-3 py-1"

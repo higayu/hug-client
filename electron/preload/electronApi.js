@@ -672,6 +672,7 @@ function createElectronApi(ipcRenderer, isDebugMode) {
     ...createTableApis(ipcRenderer),
 
     // 指定施設の課題タイプを専用APIで取得（__all / 汎用CRUDは使用しない）
+    laravel_recordTypeCategories_getAll: () => ipcRenderer.invoke("laravel:record-type-categories:list"),
     laravel_recordTypes_getAll: (params = {}) =>
       ipcRenderer.invoke("laravel:record-types:list", params),
     // 旧テーブルAPI名を使用する呼び出し元向け互換エイリアス

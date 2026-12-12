@@ -1,3 +1,5 @@
+import ChildKadaiButton from '@/components/common/ChildKadai/ChildKadaiButton'
+
 import {
   PersonRecordPlanBtn,
   ProfessionalPlanBtn,
@@ -27,6 +29,7 @@ export default function MultiContents({
   selectedChildName='',
   className = '',
   disabled = false,
+  onOpenKadai,
 }) {
   return (
     <div
@@ -94,6 +97,16 @@ export default function MultiContents({
         />
       </div>
 
+
+
+      <ChildKadaiButton
+        selectedChildId={selectedChildId}
+        selectedChildName={selectedChildName}
+        disabled={disabled}
+        onOpenKadai={onOpenKadai}
+        className={BUTTON_CLASS}
+      />
+
       {/* 個人記録 */}
       <PersonalRecordButton
         label = '個'
@@ -108,7 +121,6 @@ export default function MultiContents({
           hover:bg-green-700
         `}
       />
-
     </div>
   )
 }

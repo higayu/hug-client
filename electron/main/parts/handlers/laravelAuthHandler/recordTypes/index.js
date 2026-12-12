@@ -12,9 +12,11 @@ async function getAllHandler(_event, params = {}) {
       throw new Error("facility_idは1以上の整数で指定してください。");
     }
 
+    const categoryId = params?.category_id;
+    if (categoryId != null && (!Number.isSafeInteger(Number(categoryId)) || Number(categoryId) <= 0)) throw new Error("category_idが不正です。");
     const result = await executeAuthenticatedOperation(
       () => laravelApiClient.get("/record-types", {
-        params: { facility_id: facilityId },
+        params: { facility_id: facilityId, ...(categoryId != null ? { category_id: Number(categoryId) } : {}) },
       }),
       "課題タイプ一覧の取得に失敗しました。"
     );

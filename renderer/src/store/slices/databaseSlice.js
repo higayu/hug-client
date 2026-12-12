@@ -30,6 +30,7 @@ const tableKeys = [
   // 記録系
   'service_record',
   'record_types',
+  'record_type_categories',
   'm_service_items',
 
   // メモ・テキスト系
@@ -49,7 +50,7 @@ const applyPayloadToState = (state, payload = {}) => {
   tableKeys.forEach((key) => {
     // 個別取得データは __all に含まれない場合、既存値を保持する。
     if (
-      (key === 'service_record' || key === 'record_types') &&
+      (key === 'service_record' || key === 'record_types' || key === 'record_type_categories') &&
       !Object.prototype.hasOwnProperty.call(payload, key)
     ) {
       return
@@ -94,6 +95,7 @@ const initialState = {
   // 記録系
   service_record: [],
   record_types: [],
+  record_type_categories: [],
   m_service_items: [],
 
   // メモ・テキスト系
@@ -131,6 +133,9 @@ const databaseSlice = createSlice({
       state.error = null
     },
 
+    setRecordTypeCategories: (state, action) => {
+      state.record_type_categories = Array.isArray(action.payload) ? action.payload : []
+    },
     setRecordTypes: (state, action) => {
       state.record_types = Array.isArray(action.payload) ? action.payload : []
     },
@@ -187,6 +192,7 @@ export const {
   setAllTables,
   setServiceRecord,
   setRecordTypes,
+  setRecordTypeCategories,
   clearDatabaseData,
   clearError,
 } = databaseSlice.actions
@@ -225,6 +231,7 @@ export const selectDayOfWeek = (state) => state.database?.day_of_week ?? []
 // 記録系
 export const selectServiceRecord = (state) =>
   state.database?.service_record ?? []
+export const selectRecordTypeCategories = (state) => state.database?.record_type_categories ?? []
 export const selectRecordTypes = (state) =>
   state.database?.record_types ?? []
 export const selectMServiceItems = (state) =>

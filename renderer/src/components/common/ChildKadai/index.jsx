@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { useDispatch, useSelector } from 'react-redux'
 import { useAppState } from '@/AppStateContext'
-import { setRecordTypes } from '@/store/slices/databaseSlice'
+import { setRecordTypes, setRecordTypeCategories } from '@/store/slices/databaseSlice'
 import { laravelApi } from '@/hooks/useDataBase/sql/laravelApi'
 import { selectSpaceChildId } from '@/store/workSpaceSelectors.js'
 
@@ -13,8 +13,9 @@ import ScoreChartPage from './ChildKadaiTable/TableRow/graph/ScoreChartPage'
 import getChildKadaiGraph from './function/GetChildKadaiGraph'
 import deleteChildKadai from './ChildKadaiTable/TableRow/function/DeleteChildKadai'
 
-function ChildKadai({ spaceId }) {
-  const selectedChildId = useSelector(selectSpaceChildId(spaceId))
+function ChildKadai({ spaceId, selectedChildId: childId }) {
+  const spaceChildId = useSelector(selectSpaceChildId(spaceId))
+  const selectedChildId = childId ?? spaceChildId
   const { FACILITY_ID } = useAppState()
   const dispatch = useDispatch()
   const [recordTypesLoading, setRecordTypesLoading] = useState(false)
@@ -26,6 +27,7 @@ function ChildKadai({ spaceId }) {
   const [graphTarget, setGraphTarget] = useState(null)
   const [editTarget, setEditTarget] = useState(null)
   const [creating, setCreating] = useState(false)
+  const [categoryId, setCategoryId] = useState('')
   const [recordTypeId, setRecordTypeId] = useState('')
 
   const loadRecords = useCallback(async (selectedRecordTypeId = recordTypeId) => {
@@ -61,6 +63,7 @@ function ChildKadai({ spaceId }) {
 
   useEffect(() => {
     setRecords([])
+    setCategoryId('')
     setRecordTypeId('')
     setError('')
   }, [selectedChildId])
@@ -72,6 +75,7 @@ function ChildKadai({ spaceId }) {
 
     // 別施設の課題タイプ・選択状態を引き継がない。
     dispatch(setRecordTypes([]))
+    setCategoryId('')
     setRecordTypeId('')
     setRecords([])
     setGraphTarget(null)
@@ -88,8 +92,9 @@ function ChildKadai({ spaceId }) {
     setRecordTypesLoading(true)
     const fetchTypes = async () => {
       try {
-        const types = await laravelApi.getRecordTypes(facilityId)
+        const [types, categories] = await Promise.all([laravelApi.getRecordTypes(facilityId), laravelApi.getRecordTypeCategories()])
         if (!active) return
+        dispatch(setRecordTypeCategories(categories))
         dispatch(setRecordTypes(types.filter((type) => Number(type.facility_id) === facilityId)))
       } catch (fetchError) {
         if (!active) return
@@ -146,6 +151,7 @@ function ChildKadai({ spaceId }) {
       <CreateKadai
         initialChildrenId={selectedChildId}
         initialRecordTypeId={recordTypeId}
+        initialCategoryId={categoryId}
         onCancel={showTable}
         onSaved={handleSaved}
       />
@@ -159,11 +165,14 @@ function ChildKadai({ spaceId }) {
   return (
     <ChildKadaiTable
       spaceId={spaceId}
+      selectedChildId={selectedChildId}
       childRecords={records}
       recordsLoading={loading}
       recordTypesLoading={recordTypesLoading}
       recordTypesError={recordTypesError}
       recordsError={error}
+      categoryId={categoryId}
+      onCategoryChange={(value) => { setCategoryId(value); setRecordTypeId(''); setRecords([]); setError('') }}
       recordTypeId={recordTypeId}
       onRecordTypeChange={(value) => {
         setRecordTypeId(value)

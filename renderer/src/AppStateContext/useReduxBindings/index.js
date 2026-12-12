@@ -34,6 +34,7 @@ import {
   selectPcToChildren,
   selectPronunciation,
   selectRecordTypes,
+  selectRecordTypeCategories,
   selectRefreshTokens,
   selectServiceRecord,
   selectStaffFacilityRoles,
@@ -204,6 +205,7 @@ export function useReduxBindings() {
     shallowEqual
   )
 
+  const dbRecordTypeCategories = useSelector(selectRecordTypeCategories, shallowEqual)
   const dbRecordTypes = useSelector(
     selectRecordTypes,
     shallowEqual
@@ -509,6 +511,7 @@ export function useReduxBindings() {
       service_record:
         dbServiceRecord,
 
+      record_type_categories: dbRecordTypeCategories,
       record_types:
         dbRecordTypes,
 
@@ -550,6 +553,7 @@ export function useReduxBindings() {
       dbDayOfWeek,
       dbServiceRecord,
       dbRecordTypes,
+      dbRecordTypeCategories,
       dbMServiceItems,
       dbTempNotes,
       dbMemo,
@@ -731,6 +735,7 @@ export function useReduxBindings() {
     // 記録系
     dbServiceRecord,
     dbRecordTypes,
+    dbRecordTypeCategories,
     dbMServiceItems,
 
     // メモ・テキスト系

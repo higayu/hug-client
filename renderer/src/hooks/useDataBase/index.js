@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { selectFacilityId } from "@/store/slices/appStateSlice";
 import { useAppState } from "@/AppStateContext";
-import { fetchAllTables, setRecordTypes } from "@/store/slices/databaseSlice";
+import { fetchAllTables, setRecordTypes, setRecordTypeCategories } from "@/store/slices/databaseSlice";
 import { fetchLaravelAuthState } from "@/store/slices/authSlice";
 import { laravelApi } from "./sql/laravelApi";
 
@@ -37,9 +37,10 @@ export function useDataBase({ autoLoad = false } = {}) {
         // 指定施設の課題タイプは __all とは別のAPIで取得する。
         // 一覧取得に失敗しても別施設の課題を誤表示しないようにする。
         dispatch(setRecordTypes([]));
-        const recordTypes = await laravelApi.getRecordTypes(currentFacilityId);
+        const [recordTypes, categories] = await Promise.all([laravelApi.getRecordTypes(currentFacilityId), laravelApi.getRecordTypeCategories()]);
         await dispatch(fetchAllTables(tables));
         dispatch(setRecordTypes(recordTypes));
+        dispatch(setRecordTypeCategories(categories));
         await dispatch(fetchLaravelAuthState());
         return true;
       } catch (error) {
