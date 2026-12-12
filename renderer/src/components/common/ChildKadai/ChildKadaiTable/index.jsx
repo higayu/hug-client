@@ -59,6 +59,16 @@ function ChildKadaiTable({
   const children = asArray(databaseState?.children)
   const recordTypes = asArray(databaseState?.record_types)
 
+  const categories = asArray(databaseState?.record_type_categories)
+  const selectedRecordType = recordTypes.find(
+    (type) => String(type.id) === String(recordTypeId),
+  )
+  const effectiveCategoryId = selectedRecordType?.category_id ?? categoryId
+  const selectedCategory = categories.find(
+    (category) => String(category.id) === String(effectiveCategoryId),
+  )
+  const isExamCategory = (selectedCategory?.name ?? selectedRecordType?.category_name) === '検定'
+
   const facilities = asArray(databaseState?.facilitys)
   const childTypes = asArray(databaseState?.children_type)
 
@@ -108,79 +118,90 @@ function ChildKadaiTable({
     return { maxScore, minMistakes }
   }, [rowData])
 
-  const columnDefs = useMemo(() => [
-    {
-      headerName: '編集',
-      width: 90,
-      sortable: false,
-      resizable: false,
-      cellRenderer: ({ data }) => (
-        <TableRow action="edit" record={data} onEdit={onEdit} />
-      ),
-    },
-    {
-      headerName: '',
-      width: 64,
-      sortable: false,
-      resizable: false,
-      cellRenderer: ({ data }) => (
-        <TableRow action="delete" record={data} onDelete={onDelete} />
-      ),
-    },
-    {
-      headerName: '日付',
-      field: 'date',
-      width: 120,
-      minWidth: 110,
-      maxWidth: 140,
-      sort: 'desc',
-      valueFormatter: ({ value }) => formatDate(value),
-    },
-    {
-      headerName: '点数',
-      field: 'score',
-      cellStyle: ({ value }) => bestValueStyle(value, maxScore),
-      type: 'numericColumn',
-      width: 90,
-      minWidth: 80,
-      maxWidth: 110,
-    },
-    {
-      headerName: 'ミス数',
-      field: 'mistakes',
-      cellStyle: ({ value }) => bestValueStyle(value, minMistakes),
-      type: 'numericColumn',
-      width: 95,
-      minWidth: 85,
-      maxWidth: 115,
-    },
-    {
-      headerName: '施設名',
-      field: 'facility_name',
-      width: 160,
-      minWidth: 130,
-      maxWidth: 220,
-    },
-    {
-      headerName: '児童タイプ',
-      field: 'child_type_name',
-      width: 140,
-      minWidth: 120,
-      maxWidth: 180,
-    },
-    {
-      headerName: 'メモ1',
-      field: 'memo1',
-      flex: 1,
-      minWidth: 180,
-    },
-    {
-      headerName: 'メモ2',
-      field: 'memo2',
-      flex: 1.4,
-      minWidth: 220,
-    },
-  ], [onDelete, onEdit, maxScore, minMistakes])
+  const columnDefs = useMemo(() => {
+    const columns = [
+      {
+        headerName: '編集',
+        width: 90,
+        sortable: false,
+        resizable: false,
+        cellRenderer: ({ data }) => (
+          <TableRow action="edit" record={data} onEdit={onEdit} />
+        ),
+      },
+      {
+        headerName: '',
+        width: 64,
+        sortable: false,
+        resizable: false,
+        cellRenderer: ({ data }) => (
+          <TableRow action="delete" record={data} onDelete={onDelete} />
+        ),
+      },
+      {
+        headerName: '日付',
+        field: 'date',
+        width: 120,
+        minWidth: 110,
+        maxWidth: 140,
+        sort: 'desc',
+        valueFormatter: ({ value }) => formatDate(value),
+      },
+      {
+        headerName: '点数',
+        field: 'score',
+        cellStyle: ({ value }) => bestValueStyle(value, maxScore),
+        type: 'numericColumn',
+        width: 90,
+        minWidth: 80,
+        maxWidth: 110,
+      },
+      {
+        headerName: 'ミス数',
+        field: 'mistakes',
+        cellStyle: ({ value }) => bestValueStyle(value, minMistakes),
+        type: 'numericColumn',
+        width: 95,
+        minWidth: 85,
+        maxWidth: 115,
+      },
+      {
+        headerName: '施設名',
+        field: 'facility_name',
+        width: 160,
+        minWidth: 130,
+        maxWidth: 220,
+      },
+      {
+        headerName: '児童タイプ',
+        field: 'child_type_name',
+        width: 140,
+        minWidth: 120,
+        maxWidth: 180,
+      },
+      {
+        headerName: 'メモ1',
+        field: 'memo1',
+        flex: 1,
+        minWidth: 180,
+      },
+      {
+        headerName: 'メモ2',
+        field: 'memo2',
+        flex: 1.4,
+        minWidth: 220,
+      },
+    ]
+
+    if (isExamCategory) {
+      const memoIndex = columns.findIndex((column) => column.field === 'memo1')
+      const [memoColumn] = columns.splice(memoIndex, 1)
+      const dateIndex = columns.findIndex((column) => column.field === 'date')
+      columns.splice(dateIndex + 1, 0, memoColumn)
+    }
+
+    return columns
+  }, [onDelete, onEdit, maxScore, minMistakes, isExamCategory])
 
   const defaultColDef = useMemo(() => ({
     sortable: true,
@@ -228,6 +249,7 @@ function ChildKadaiTable({
         <AgGridReact
           rowData={rowData}
           columnDefs={columnDefs}
+          maintainColumnOrder={false}
           defaultColDef={defaultColDef}
           pagination
           paginationPageSize={20}
