@@ -72,7 +72,6 @@ const initialState = {
   CURRENT_YMD: getTodayYmdString(),
 
   // UI状態
-  closeButtonsVisible: true,
   SELECT_CHILD_FILTER_MODE: 0,
 
   // マスターデータ
@@ -159,12 +158,6 @@ const appStateSlice = createSlice({
     // スタッフIDを設定
     setStaffId: (state, action) => {
       state.STAFF_ID = action.payload != null ? String(action.payload) : ""
-    },
-
-    // UI状態を設定
-    setCloseButtonsVisible: (state, action) => {
-      state.closeButtonsVisible =
-        action.payload !== undefined ? action.payload : true
     },
 
     setSelectChildFilterMode: (state, action) => {
@@ -363,10 +356,6 @@ const appStateSlice = createSlice({
       }
 
       // UI状態
-      if (updates.closeButtonsVisible !== undefined) {
-        state.closeButtonsVisible = updates.closeButtonsVisible
-      }
-
       if (updates.SELECT_CHILD_FILTER_MODE !== undefined) {
         state.SELECT_CHILD_FILTER_MODE =
           normalizeSelectChildFilterMode(updates.SELECT_CHILD_FILTER_MODE)
@@ -439,7 +428,6 @@ export const {
   setStaffId,
   setCurrentDate,
   setCurrentYmd,
-  setCloseButtonsVisible,
   setSelectChildFilterMode,
   setStaffData,
   setFacilityData,

@@ -5,7 +5,6 @@ import { useToast } from '@/utils/notifications.jsx'
 import { useDataBase } from '@/hooks/useDataBase'
 import { normalizeMemoAutoSaveInterval, MEMO_AUTO_SAVE_MIN_SECONDS, MEMO_AUTO_SAVE_MAX_SECONDS } from '@/utils/memoAutoSave'
 import { selectLaravelAuth } from '@/store/slices/authSlice'
-import CloseToggleSwitch from '@/components/ui/CloseToggleSwitch'
 
 import {
   createFormState,
@@ -16,7 +15,6 @@ import {
 } from './parts'
 
 function ApiTab() {
-  const [showCloseButton, setShowCloseButton] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const [isResetting, setIsResetting] = useState(false)
   const [isReloading, setIsReloading] = useState(false)
@@ -586,15 +584,6 @@ function ApiTab() {
       <h3 className="mb-4 border-b border-gray-200 pb-2 text-lg text-gray-700">
         API設定 (ini.json)
       </h3>
-
-      {/* 閉じるボタン表示切り替え */}
-      <div className="mb-4 flex items-center gap-2">
-        <span className="font-medium text-gray-700">閉じるボタン表示:</span>
-        <CloseToggleSwitch
-          checked={showCloseButton}
-          onChange={setShowCloseButton}
-        />
-      </div>
 
       {!databaseReady && (
         <div className="mb-4 rounded-md border border-yellow-300 bg-yellow-50 px-3 py-2 text-sm text-yellow-800">

@@ -60,7 +60,6 @@ export async function addPersonalRecordTabAction4(appState, space) {
   const tabButton = createTabButton(
     newId,
     `個人記録 : ${space?.childName}`,
-    appState.closeButtonsVisible
   )
 
   if (!tabButton) return

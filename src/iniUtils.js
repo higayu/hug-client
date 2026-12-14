@@ -37,7 +37,6 @@ function getDefaultIni() {
       ui: {
         theme: "light",
         language: "ja",
-        showCloseButtons: true,
         confirmOnClose: true,
         autoRefresh: { enabled: false, interval: 30000 },
       },

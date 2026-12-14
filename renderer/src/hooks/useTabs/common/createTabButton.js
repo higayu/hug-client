@@ -6,13 +6,11 @@
  *
  * @param {string} targetId 対象のwebview ID
  * @param {string} label タブのラベル
- * @param {boolean} closeButtonsVisible 閉じるボタンを表示するか
  * @returns {HTMLButtonElement|null} 作成されたタブボタン要素
  */
 export function createTabButton(
   targetId,
   label,
-  closeButtonsVisible,
 ) {
   const tabsContainer = document.getElementById("tabs")
 
@@ -64,10 +62,6 @@ export function createTabButton(
   closeButton.setAttribute("role", "button")
   closeButton.setAttribute("aria-label", `${label}タブを閉じる`)
   closeButton.setAttribute("tabindex", "-1")
-
-  if (!closeButtonsVisible) {
-    closeButton.style.display = "none"
-  }
 
   /*
    * close-btnを押した瞬間に親buttonへ

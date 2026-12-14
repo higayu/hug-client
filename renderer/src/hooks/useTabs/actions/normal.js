@@ -24,7 +24,7 @@ export function addNormalTabAction(appState) {
   webviewContainer.appendChild(newWebview)
 
   const index = tabsContainer.querySelectorAll("button[data-target^='hugview']").length + 1
-  const tabButton = createTabButton(newId, `Hug-${index}`, appState.closeButtonsVisible)
+  const tabButton = createTabButton(newId, `Hug-${index}`)
 
   if (!tabButton) return
 

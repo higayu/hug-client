@@ -12,7 +12,6 @@ const DEFAULT_INI = {
       ui: {
         theme: "light",
         language: "ja",
-        showCloseButtons: true,
         confirmOnClose: true,
         autoRefresh: {
           enabled: false,

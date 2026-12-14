@@ -267,7 +267,6 @@ export default function WaitingListRegistration({
     const tabButton = createTabButton(
       newId,
       tabLabel,
-      appState.closeButtonsVisible,
     )
 
     if (!tabButton) {

@@ -73,7 +73,6 @@ export function addWebManagerAction(
   const tabButton = createTabButton(
     newId,
     'データ確認',
-    appState.closeButtonsVisible,
   )
 
   if (!tabButton) {

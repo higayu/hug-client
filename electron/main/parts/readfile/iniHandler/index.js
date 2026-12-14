@@ -12,6 +12,12 @@ const INI_IPC_CHANNELS = [
   "update-ini-setting",
 ];
 
+function removeRetiredUiSettings(data) {
+  if (data.appSettings?.ui) {
+    delete data.appSettings.ui.showCloseButtons;
+  }
+}
+
 function removeHandlerIfRegistered(ipcMain, channel) {
   try {
     ipcMain.removeHandler(channel);
@@ -58,6 +64,7 @@ function handleIniAccess(ipcMain) {
       
       // バージョンにかかわらず不足キーを補完し、未知の既存キーは保持する
       const normalizedData = mergeDeep(DEFAULT_INI, jsonData);
+      removeRetiredUiSettings(normalizedData);
       normalizeMemoAutoSaveSettings(normalizedData);
       normalizedData.version = DEFAULT_INI.version;
 
@@ -117,6 +124,7 @@ function handleIniAccess(ipcMain) {
         incomingData
       ));
       normalizeMemoAutoSaveSettings(saveData);
+      removeRetiredUiSettings(saveData);
       saveData.version = data?.version || DEFAULT_INI.version;
 
       const jsonString = JSON.stringify(saveData, null, 2);
@@ -152,6 +160,9 @@ function handleIniAccess(ipcMain) {
   // ============================================================
   ipcMain.handle("update-ini-setting", async (event, settingPath, value) => {
     try {
+      if (settingPath === "appSettings.ui.showCloseButtons" || settingPath.startsWith("appSettings.ui.showCloseButtons.")) {
+        return { success: false, error: "showCloseButtons は廃止されています" };
+      }
       if (settingPath === "customButtons" || settingPath.startsWith("customButtons.")) {
         return { success: false, error: "customButtons は廃止されています" };
       }
@@ -196,6 +207,7 @@ function handleIniAccess(ipcMain) {
       data.apiSettings = { ...data.apiSettings };
       normalizeMemoAutoSaveSettings(data);
       data = await enforceAiMode(data);
+      removeRetiredUiSettings(data);
 
       // 原子的書き込み
       fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf8");

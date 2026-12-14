@@ -69,7 +69,6 @@ export function addMonitoringTabAction(appState,selectedChildId, selectedChildNa
     createTabButton(
       newId,
       `モニタリング : ${selectedChildName}`,
-      appState.closeButtonsVisible
     )
 
   if (!tabButton) {

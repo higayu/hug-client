@@ -56,9 +56,6 @@ const createFormState = (iniState) => {
         ? 'en'
         : 'ja',
 
-    showCloseButtons:
-      ui.showCloseButtons !== false,
-
     autoRefreshEnabled:
       ui.autoRefresh?.enabled === true,
 
@@ -145,9 +142,6 @@ function UITab() {
 
         theme: 'light',
         language: form.language,
-
-        showCloseButtons:
-          form.showCloseButtons,
 
         confirmOnClose:
           form.confirmOnClose,
@@ -306,19 +300,6 @@ function UITab() {
             </option>
           </select>
         </div>
-
-        <label className="mb-3 flex cursor-pointer items-center gap-2 py-2 font-medium text-gray-700">
-          <input
-            type="checkbox"
-            id="show-close-buttons"
-            name="showCloseButtons"
-            checked={form.showCloseButtons}
-            onChange={handleChange}
-            className="h-[18px] w-[18px] accent-blue-600"
-          />
-
-          <span>閉じるボタンを表示</span>
-        </label>
 
         <label className="mb-3 flex cursor-pointer items-center gap-2 py-2 font-medium text-gray-700">
           <input

@@ -31,7 +31,6 @@ export function addDeepseekTabAction(appState) {
   const tabButton = createTabButton(
     newId,
     TAB_LABEL,
-    appState.closeButtonsVisible
   )
 
   if (!tabButton) {

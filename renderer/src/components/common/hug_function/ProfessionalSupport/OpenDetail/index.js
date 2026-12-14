@@ -29,7 +29,6 @@ export function addProfessionalSupportNewAction(appState, space) {
   const tabButton = createTabButton(
     newId,
     `専門的加算 : ${space?.childName || space?.childId}`,
-    appState.closeButtonsVisible
   )
 
   if (!tabButton) return
@@ -160,7 +159,6 @@ export function addProfessionalSupportCheckAction(appState, space) {
   const tabButton = createTabButton(
     newId,
     `専門的加算 : ${space?.childName || space?.childId}`,
-    appState.closeButtonsVisible
   )
 
   if (!tabButton) return
@@ -295,7 +293,6 @@ export function addProfessionalSupportNewAction2(appState, space) {
   const tabButton = createTabButton(
     newId,
     `専門的加算 : ${space?.childName || space?.childId}`,
-    appState.closeButtonsVisible
   )
 
   if (!tabButton) return
@@ -481,7 +478,6 @@ export function addProfessionalSupportNewAction3(appState, space) {
   const tabButton = createTabButton(
     newId,
     `専門的加算 : ${space?.childName || space?.childId}`,
-    appState.closeButtonsVisible
   )
 
   if (!tabButton) return

@@ -10,7 +10,7 @@ export function addProfessionalSupportTabAction(appState, space = {}) {
   if (!tabs || !panel) throw new Error('タブのコンテナが見つかりません')
   const id = `hugview-professional-${Date.now()}-${Math.random().toString(36).slice(2)}`
   const webview = createWebview(id, EDIT_URL)
-  const tab = createTabButton(id, `専門的加算 : ${data.childName || data.childId}`, appState.closeButtonsVisible)
+  const tab = createTabButton(id, `専門的加算 : ${data.childName || data.childId}`)
   if (!tab) throw new Error('タブを作成できません')
   let controls, closed = false, started = false
   tab.addEventListener('click', () => activateTab(id))

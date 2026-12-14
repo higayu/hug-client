@@ -64,7 +64,6 @@ export function addProfessionalSupportListAction(appState, space) {
   const tabButton = createTabButton(
     newId,
     `専門的加算 一覧 : ${space?.childName}`,
-    appState.closeButtonsVisible
   )
 
   if (!tabButton) {

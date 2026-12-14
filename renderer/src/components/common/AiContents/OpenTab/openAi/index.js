@@ -32,7 +32,6 @@ export function addOpenAiTabAction(appState) {
   const tabButton = createTabButton(
     newId,
     TAB_LABEL,
-    appState.closeButtonsVisible
   )
 
   if (!tabButton) {
