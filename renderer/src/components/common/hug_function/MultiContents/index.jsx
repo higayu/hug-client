@@ -30,6 +30,8 @@ export default function MultiContents({
   className = '',
   disabled = false,
   onOpenKadai,
+  showPersonalRecord = true,
+  showKadai = true,
 }) {
   return (
     <div
@@ -99,16 +101,19 @@ export default function MultiContents({
 
 
 
-      <ChildKadaiButton
+      {showKadai && (
+        <ChildKadaiButton
         selectedChildId={selectedChildId}
         selectedChildName={selectedChildName}
         disabled={disabled}
         onOpenKadai={onOpenKadai}
         className={BUTTON_CLASS}
-      />
+        />
+      )}
 
       {/* 個人記録 */}
-      <PersonalRecordButton
+      {showPersonalRecord && (
+        <PersonalRecordButton
         label = '個'
         selectedChildId = {selectedChildId}
         selectedChildName = {selectedChildName}
@@ -120,7 +125,8 @@ export default function MultiContents({
           text-white
           hover:bg-green-700
         `}
-      />
+        />
+      )}
     </div>
   )
 }

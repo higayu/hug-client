@@ -7,7 +7,7 @@ import {
   ExpandableManagerPanel,
 } from '@/components/ui/ManagerPanel'
 
-import MultiContents from './MultiContents';
+import MultiContents from '@/components/common/hug_function/MultiContents';
 
 
 export default function ChilledNamePanel({

@@ -14,8 +14,8 @@ export default function MonitoringButtton({
   const { appState } = useAppState()
 
   const handleClick = useCallback(() => {
-    addMonitoringTabAction(appState,selectedChildId, selectedChildName)
-  }, [appState])
+    addMonitoringTabAction(appState, selectedChildId, selectedChildName)
+  }, [appState, selectedChildId, selectedChildName])
 
   return (
     <button
