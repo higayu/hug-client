@@ -91,20 +91,10 @@ export const createFormState = ({
     memoAutoSaveEnabled: isMemoAutoSaveEnabled(apiSettings?.memoAutoSaveEnabled),
     memoAutoSaveIntervalSeconds: normalizeMemoAutoSaveInterval(apiSettings?.memoAutoSaveIntervalSeconds),
 
-    normalModeView: normalizeNormalModeView(
-      apiSettings?.normalModeView ?? appState?.NORMAL_MODE_VIEW
-    ),
-
     professionalSupportSaveMode:
       apiSettings?.professionalSupportSaveMode === 'created'
         ? 'created'
         : 'draft',
 
-    // 🔥 debugFlg を追加（これが抜けていた）
-    debugFlg: toBoolean(
-      apiSettings?.debugFlg ??
-      appState?.DEBUG_FLG,
-      false  // デフォルトは false
-    ),
   }
 }

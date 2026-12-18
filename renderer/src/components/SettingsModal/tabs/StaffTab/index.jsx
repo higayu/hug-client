@@ -492,7 +492,7 @@ export default function StaffTab({
         </h3>
 
         <p className="py-8 text-center text-gray-500">
-          API設定からスタッフを選択してください。
+          基本設定からスタッフを選択してください。
         </p>
       </div>
     )

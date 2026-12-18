@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useCallback } from 'react'  // ← useCallback を追加
+import { useEffect, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useAppState } from '@/AppStateContext'
 import { useToast } from '@/utils/notifications.jsx'
@@ -11,10 +11,11 @@ import {
   isNotDeleted,
   normalizeDatabaseType,
   normalizeNormalModeView,
+  toBoolean,
   toId,
 } from './parts'
 
-function ApiTab() {
+function BasicSettingsTab() {
   const [isSaving, setIsSaving] = useState(false)
   const [isResetting, setIsResetting] = useState(false)
   const [isReloading, setIsReloading] = useState(false)
@@ -195,10 +196,8 @@ function ApiTab() {
     appState?.STAFF_ID,
     appState?.FACILITY_ID,
     appState?.DATABASE_TYPE,
-    appState?.NORMAL_MODE_VIEW,
     appState?.AUTO_SYNCHRONIZATION,
     appState?.AUTO_SWITCHING,
-    appState?.DEBUG_FLG,  // ← 追加
     auth.user,
   ])
 
@@ -225,7 +224,7 @@ function ApiTab() {
     }
 
     console.warn(
-      '[ApiTab] 設定中の施設IDが施設一覧にありません:',
+      '[BasicSettingsTab] 設定中の施設IDが施設一覧にありません:',
       form.facilityId
     )
 
@@ -283,62 +282,6 @@ function ApiTab() {
   }
 
   /*
-  * debugFlg を個別に更新する関数
-  */
-  const handleDebugFlgChange = useCallback(async (newValue) => {
-    // 現在の値をログ出力（デバッグ用）
-    void 0
-
-    // フォームの状態を即時更新（UI反映用）
-    setForm(prev => {
-      const updated = { ...prev, debugFlg: newValue }
-      void 0
-      return updated
-    })
-
-    try {
-      // ini.jsonの該当フィールドを個別更新
-      const result = await window.electronAPI.updateIniSetting(
-        'apiSettings.debugFlg',
-        String(newValue)
-      )
-
-      void 0
-
-      if (!result?.success) {
-        console.error('[ApiTab] updateIniSetting failed:', result?.error)
-        // 失敗したらフォームを元に戻す
-        setForm(prev => ({ ...prev, debugFlg: !newValue }))
-        showErrorToast(result?.error || 'デバッグフラグの更新に失敗しました')
-        return
-      }
-
-      // ContextのiniStateを更新
-      setIniState(prev => {
-        const updated = {
-          ...prev,
-          apiSettings: {
-            ...prev?.apiSettings,
-            debugFlg: String(newValue)
-          }
-        }
-        void 0
-        return updated
-      })
-
-      // Reduxを更新
-      updateAppState({ DEBUG_FLG: newValue })
-
-      showSuccessToast(`デバッグモードを${newValue ? '有効' : '無効'}にしました`)
-    } catch (error) {
-      console.error('[ApiTab] debugFlg更新エラー:', error)
-      // エラー時はフォームを元に戻す
-      setForm(prev => ({ ...prev, debugFlg: !newValue }))
-      showErrorToast(error?.message || 'デバッグフラグの更新に失敗しました')
-    }
-  }, [form.debugFlg, setIniState, updateAppState, showSuccessToast, showErrorToast])
-
-  /*
    * ini.jsonへ保存
    */
   const handleSave = async () => {
@@ -373,7 +316,6 @@ function ApiTab() {
           form.databaseType
         ),
 
-        normalModeView: normalizeNormalModeView(form.normalModeView),
         memoAutoSaveEnabled: form.memoAutoSaveEnabled,
         memoAutoSaveIntervalSeconds: normalizeMemoAutoSaveInterval(form.memoAutoSaveIntervalSeconds),
 
@@ -392,7 +334,6 @@ function ApiTab() {
         professionalSupportSaveMode:
           form.professionalSupportSaveMode,
 
-        debugFlg: String(form.debugFlg),  // ← 追加
       }
 
       const nextIniState = {
@@ -433,7 +374,6 @@ function ApiTab() {
        * appStateSliceへ即時反映
        */
       updateAppState({
-        NORMAL_MODE_VIEW: nextApiSettings.normalModeView,
         FACILITY_ID:
           nextApiSettings.facilityId,
 
@@ -446,7 +386,6 @@ function ApiTab() {
         AUTO_SWITCHING:
           form.autoSwitching,
 
-        DEBUG_FLG: form.debugFlg,  // ← 追加
       })
 
       /*
@@ -461,7 +400,7 @@ function ApiTab() {
       void 0
 
       const reloadSuccess = await loadDataBase({
-        reason: 'api-settings-saved',
+        reason: 'basic-settings-saved',
         forceDatabaseType:
           nextApiSettings.databaseType,
         useAutoSwitching: false,
@@ -469,30 +408,30 @@ function ApiTab() {
 
       if (!reloadSuccess) {
         console.warn(
-          '[ApiTab] API設定は保存しましたが、DBデータの再取得に失敗しました'
+          '[BasicSettingsTab] 基本設定は保存しましたが、DBデータの再取得に失敗しました'
         )
 
         showErrorToast(
-          'API設定は保存しましたが、データの再取得に失敗しました'
+          '基本設定は保存しましたが、データの再取得に失敗しました'
         )
       } else {
         void 0
 
         showSuccessToast(
-          'API設定を保存し、データを再読み込みしました'
+          '基本設定を保存し、データを再読み込みしました'
         )
       }
 
       void 0
     } catch (error) {
       console.error(
-        '[ApiTab] API設定保存エラー:',
+        '[BasicSettingsTab] 基本設定保存エラー:',
         error
       )
 
       showErrorToast(
         error?.message ||
-        'API設定の保存に失敗しました'
+        '基本設定の保存に失敗しました'
       )
     } finally {
       setIsSaving(false)
@@ -524,21 +463,28 @@ function ApiTab() {
         appState,
         authUser: auth.user,
       })
+      const resetNormalModeView = normalizeNormalModeView(
+        resetIniState.apiSettings.normalModeView
+      )
+      const resetDebugFlg = toBoolean(
+        resetIniState.apiSettings.debugFlg,
+        false
+      )
 
       setIniState(resetIniState)
       setForm(nextForm)
       updateAppState({
         FACILITY_ID: nextForm.facilityId,
-        NORMAL_MODE_VIEW: nextForm.normalModeView,
+        NORMAL_MODE_VIEW: resetNormalModeView,
         DATABASE_TYPE: nextForm.databaseType,
         USE_AI: resetIniState.apiSettings.useAI ?? 'LaravelApi',
         AUTO_SYNCHRONIZATION: nextForm.autoSynchronization,
         AUTO_SWITCHING: nextForm.autoSwitching,
-        DEBUG_FLG: nextForm.debugFlg,
+        DEBUG_FLG: resetDebugFlg,
       })
 
       const reloadSuccess = await loadDataBase({
-        reason: 'api-settings-reset',
+        reason: 'basic-settings-reset',
         forceDatabaseType: nextForm.databaseType,
         useAutoSwitching: false,
       })
@@ -549,7 +495,7 @@ function ApiTab() {
         showSuccessToast('ini.jsonを初期値に戻しました')
       }
     } catch (error) {
-      console.error('[ApiTab] ini.json初期化エラー:', error)
+      console.error('[BasicSettingsTab] ini.json初期化エラー:', error)
       showErrorToast(error?.message || 'ini.jsonの初期化に失敗しました')
     } finally {
       setIsResetting(false)
@@ -568,10 +514,9 @@ function ApiTab() {
         authUser: auth.user,
       })
       setForm(nextForm)
-      updateAppState({ NORMAL_MODE_VIEW: nextForm.normalModeView })
-      showSuccessToast('API設定を再読み込みしました')
+      showSuccessToast('基本設定を再読み込みしました')
     } catch (error) {
-      showErrorToast(error?.message || 'API設定の再読み込みに失敗しました')
+      showErrorToast(error?.message || '基本設定の再読み込みに失敗しました')
     } finally {
       setIsReloading(false)
     }
@@ -582,7 +527,7 @@ function ApiTab() {
   return (
     <div>
       <h3 className="mb-4 border-b border-gray-200 pb-2 text-lg text-gray-700">
-        API設定 (ini.json)
+        基本設定 (ini.json)
       </h3>
 
       {!databaseReady && (
@@ -647,24 +592,6 @@ function ApiTab() {
               : '認証情報を取得できていません'}
           </div>
 
-        </div>
-
-        <div className="mb-3 flex items-center py-2">
-          <span className="min-w-[120px] font-medium text-gray-700">
-            通常モード表示:
-          </span>
-          <select
-            id="api-normal-mode-view"
-            aria-label="通常モード表示"
-            name="normalModeView"
-            value={form.normalModeView}
-            onChange={handleInputChange}
-            disabled={isProcessing}
-            className="max-w-[300px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all"
-          >
-            <option value="simpleBoard">簡易版</option>
-            <option value="dashboard">通常版（ダッシュボード）</option>
-          </select>
         </div>
 
         <div className="mb-3 flex items-center py-2">
@@ -740,75 +667,20 @@ function ApiTab() {
           <span className="text-xs text-gray-500">秒（1〜300秒、初期値3秒）。最後の編集から数えます。</span>
         </div>
 
-        {/* ============================================================
-            🐞 debugFlg 設定（新規追加）
-            ============================================================ */}
-        <div className="mb-3 border-t border-gray-200 pt-4">
-          <div className="flex items-center py-2">
-            <span className="min-w-[120px] font-medium text-gray-700">
-              🐞 デバッグモード:
-            </span>
-
-            <div className="flex flex-1 items-center gap-4">
-              <button
-                type="button"
-                onClick={() => handleDebugFlgChange(!form.debugFlg)}
-                className={`
-                  relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full 
-                  border-2 border-transparent transition-colors duration-200 ease-in-out 
-                  focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2
-                  ${form.debugFlg ? 'bg-blue-600' : 'bg-gray-200'}
-                `}
-                role="switch"
-                aria-checked={form.debugFlg}
-              >
-                <span
-                  className={`
-                    pointer-events-none inline-block h-5 w-5 transform rounded-full 
-                    bg-white shadow ring-0 transition duration-200 ease-in-out
-                    ${form.debugFlg ? 'translate-x-5' : 'translate-x-0'}
-                  `}
-                />
-              </button>
-
-              <span className={`text-sm font-medium ${form.debugFlg ? 'text-green-600' : 'text-gray-500'}`}>
-                {form.debugFlg ? '🟢 有効' : '⚪ 無効'}
-              </span>
-
-              <span className="text-xs text-gray-500">
-                ※デバッグモード有効時は開発者向け機能が表示されます
-              </span>
-            </div>
-          </div>
-
-          {/* デバッグモード有効時の説明 */}
-          {form.debugFlg && (
-            <div className="ml-[120px] mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
-              <p className="text-sm font-medium text-yellow-800">
-                ⚠️ デバッグモードが有効です
-              </p>
-              <ul className="mt-1 text-xs text-yellow-700 list-disc list-inside space-y-0.5">
-                <li>開発者ツール（DevTools）が利用可能になります</li>
-                <li>詳細なデバッグログがコンソールに出力されます</li>
-                <li>アプリケーションの動作確認用の追加機能が表示されます</li>
-              </ul>
-            </div>
-          )}
-        </div>
       </div>
 
       <div className="mb-6 flex gap-2.5">
         <button
-          id="reload-api-settings"
+          id="reload-basic-settings"
           type="button"
           onClick={handleReload}
           disabled={isProcessing}
           className="rounded-md bg-gray-600 px-5 py-2.5 text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isReloading ? '再読み込み中...' : 'API設定を再読み込み'}
+          {isReloading ? '再読み込み中...' : '基本設定を再読み込み'}
         </button>
         <button
-          id="reset-api-settings"
+          id="reset-basic-settings"
           type="button"
           onClick={handleReset}
           disabled={isProcessing}
@@ -820,7 +692,7 @@ function ApiTab() {
         </button>
 
         <button
-          id="save-api-settings"
+          id="save-basic-settings"
           type="button"
           onClick={handleSave}
           disabled={isProcessing}
@@ -828,11 +700,11 @@ function ApiTab() {
         >
           {isSaving
             ? '保存中...'
-            : 'API設定を保存'}
+            : '基本設定を保存'}
         </button>
       </div>
     </div>
   )
 }
 
-export default ApiTab
+export default BasicSettingsTab

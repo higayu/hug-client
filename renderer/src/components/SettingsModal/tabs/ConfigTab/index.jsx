@@ -4,12 +4,12 @@ import {
   useState,
 } from 'react'
 
-import ToggleContainer from '@/components/ui/ToggleContainer'
 import { useAppState } from '@/AppStateContext'
 import { useToast } from '@/utils/notifications.jsx'
 import { useDataBase } from '@/hooks/useDataBase'  // ← 追加
 
 import {
+  loadConfig,
   saveConfig,
 } from '@/utils/config/configUtils'
 
@@ -51,16 +51,6 @@ function ConfigTab() {
     appState?.APP_LOCK_PASSCODE,
     appState?.HUG_USERNAME,
     appState?.HUG_PASSWORD,
-    appState?.OPENAI_MAIL,
-    appState?.OPENAI_PASSWORD,
-    appState?.GEMINI_API_KEY,
-    appState?.GEMINI_MODEL,
-    appState?.DEEPSEEK_MAIL,
-    appState?.DEEPSEEK_PASSWORD,
-    appState?.OPEN_ROUTER_API_KEY,
-    appState?.OPEN_ROUTER_MODEL,
-    appState?.OLLAMA_URL,
-    appState?.OLLAMA_MODEL,
   ])
 
   const handleInputChange = (event) => {
@@ -88,10 +78,17 @@ function ConfigTab() {
     setIsSaving(true)
 
     try {
-      const configData = normalizeConfigData(form)
-      if (configData.APP_LOCK_ENABLED && !configData.APP_LOCK_PASSCODE) {
+      const configPatch = normalizeConfigData(form)
+      if (configPatch.APP_LOCK_ENABLED && !configPatch.APP_LOCK_PASSCODE) {
         throw new Error('ロックをONにする場合はパスコードを入力してください')
       }
+
+      const currentConfig = await loadConfig()
+      if (!currentConfig) {
+        throw new Error('現在のconfig.jsonを読み込めませんでした')
+      }
+      const configData = { ...currentConfig, ...configPatch }
+      delete configData.CURRENT_DAY_OF_WEEK
 
       void 0
 
@@ -110,8 +107,8 @@ function ConfigTab() {
       }
 
       // 保存成功後にReduxへ反映
-      updateAppState(configData)
-      setForm(configData)
+      updateAppState(configPatch)
+      setForm(configPatch)
 
       // 🔥 データベースを再取得
       let dbSuccess = false
@@ -209,212 +206,6 @@ function ConfigTab() {
           autoComplete="new-password" value={form.APP_LOCK_PASSCODE} onChange={handleInputChange}
           className="rounded border border-gray-300 px-3 py-2" />
         <p className="mt-2 text-sm text-gray-600">保存後、次回のアプリ起動から適用されます。</p>
-      </div>
-
-      <div className="mb-6">
-        <div className="mb-2 flex flex-col gap-2 rounded-lg border border-gray-500 bg-slate-50 p-2">
-          <p className="font-bold">
-            【 AIの設定 】
-          </p>
-
-          <ToggleContainer buttonLabel="OpenAI">
-            <div>
-              <div className="mb-3 flex items-center py-2">
-                <label
-                  htmlFor="config-openai-mail"
-                  className="min-w-[120px] font-medium text-gray-700"
-                >
-                  OpenAIメールアドレス:
-                </label>
-
-                <input
-                  type="text"
-                  id="config-openai-mail"
-                  name="OPENAI_MAIL"
-                  value={form.OPENAI_MAIL}
-                  onChange={handleInputChange}
-                  className="max-w-[200px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                />
-              </div>
-
-              <div className="mb-3 flex items-center py-2">
-                <label
-                  htmlFor="config-openai-password"
-                  className="min-w-[120px] font-medium text-gray-700"
-                >
-                  OpenAIパスワード:
-                </label>
-
-                <PassWordInput containerClassName="w-full max-w-[200px] flex-1"
-                    id="config-openai-password"
-                    name="OPENAI_PASSWORD"
-                    value={form.OPENAI_PASSWORD}
-                    onChange={handleInputChange}
-                    className="w-full flex-1 rounded-md border border-gray-300 px-3 py-2 pr-10 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                  />
-              </div>
-            </div>
-          </ToggleContainer>
-
-          <ToggleContainer buttonLabel="Gemini">
-            <div>
-              <div className="mb-3 flex items-center py-2">
-                <label
-                  htmlFor="config-gemini"
-                  className="min-w-[120px] font-medium text-gray-700"
-                >
-                  GEMINI API Key:
-                </label>
-
-                <input
-                  type="text"
-                  id="config-gemini"
-                  name="GEMINI_API_KEY"
-                  value={form.GEMINI_API_KEY}
-                  onChange={handleInputChange}
-                  className="max-w-[200px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                />
-              </div>
-
-              <div className="mb-3 flex items-center py-2">
-                <label
-                  htmlFor="config-gemini-model"
-                  className="min-w-[120px] font-medium text-gray-700"
-                >
-                  GEMINI Model:
-                </label>
-
-                <input
-                  type="text"
-                  id="config-gemini-model"
-                  name="GEMINI_MODEL"
-                  value={form.GEMINI_MODEL}
-                  onChange={handleInputChange}
-                  className="max-w-[200px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                />
-              </div>
-            </div>
-          </ToggleContainer>
-
-          <ToggleContainer buttonLabel="DeepSeek">
-            <div>
-              <div className="mb-3 flex items-center py-2">
-                <label
-                  htmlFor="config-deepseek-mail"
-                  className="min-w-[120px] font-medium text-gray-700"
-                >
-                  DeepSeekメールアドレス:
-                </label>
-
-                <input
-                  type="text"
-                  id="config-deepseek-mail"
-                  name="DEEPSEEK_MAIL"
-                  value={form.DEEPSEEK_MAIL}
-                  onChange={handleInputChange}
-                  className="max-w-[200px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                />
-              </div>
-
-              <div className="mb-3 flex items-center py-2">
-                <label
-                  htmlFor="config-deepseek-password"
-                  className="min-w-[120px] font-medium text-gray-700"
-                >
-                  DeepSeekパスワード:
-                </label>
-
-                <PassWordInput containerClassName="w-full max-w-[200px] flex-1"
-                    id="config-deepseek-password"
-                    name="DEEPSEEK_PASSWORD"
-                    value={form.DEEPSEEK_PASSWORD}
-                    onChange={handleInputChange}
-                    className="w-full flex-1 rounded-md border border-gray-300 px-3 py-2 pr-10 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                  />
-              </div>
-            </div>
-          </ToggleContainer>
-
-          <ToggleContainer buttonLabel="OpenRouter">
-            <div>
-              <div className="mb-3 flex items-center py-2">
-                <label
-                  htmlFor="config-openrouter-key"
-                  className="min-w-[120px] font-medium text-gray-700"
-                >
-                  OpenRouter API Key:
-                </label>
-
-                <input
-                  type="text"
-                  id="config-openrouter-key"
-                  name="OPEN_ROUTER_API_KEY"
-                  value={form.OPEN_ROUTER_API_KEY}
-                  onChange={handleInputChange}
-                  className="max-w-[200px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                />
-              </div>
-
-              <div className="mb-3 flex items-center py-2">
-                <label
-                  htmlFor="config-openrouter-model"
-                  className="min-w-[120px] font-medium text-gray-700"
-                >
-                  OpenRouter Model:
-                </label>
-
-                <input
-                  type="text"
-                  id="config-openrouter-model"
-                  name="OPEN_ROUTER_MODEL"
-                  value={form.OPEN_ROUTER_MODEL}
-                  onChange={handleInputChange}
-                  className="max-w-[200px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                />
-              </div>
-            </div>
-          </ToggleContainer>
-
-          <ToggleContainer buttonLabel="Ollama">
-            <div>
-              <div className="mb-3 flex items-center py-2">
-                <label
-                  htmlFor="config-ollama-url"
-                  className="min-w-[120px] font-medium text-gray-700"
-                >
-                  Ollama URL:
-                </label>
-
-                <input
-                  type="text"
-                  id="config-ollama-url"
-                  name="OLLAMA_URL"
-                  value={form.OLLAMA_URL}
-                  onChange={handleInputChange}
-                  className="max-w-[200px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                />
-              </div>
-
-              <div className="mb-3 flex items-center py-2">
-                <label
-                  htmlFor="config-ollama-model"
-                  className="min-w-[120px] font-medium text-gray-700"
-                >
-                  Ollama Model:
-                </label>
-
-                <input
-                  type="text"
-                  id="config-ollama-model"
-                  name="OLLAMA_MODEL"
-                  value={form.OLLAMA_MODEL}
-                  onChange={handleInputChange}
-                  className="max-w-[200px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                />
-              </div>
-            </div>
-          </ToggleContainer>
-        </div>
       </div>
 
       <div className="mb-6 flex gap-2.5">

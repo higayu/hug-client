@@ -1,9 +1,11 @@
-export const DEFAULT_CONFIG_FORM = {
+export const DEFAULT_LOGIN_CONFIG_FORM = {
   APP_LOCK_ENABLED: false,
   APP_LOCK_PASSCODE: '',
   HUG_USERNAME: '',
   HUG_PASSWORD: '',
+}
 
+export const DEFAULT_AI_CONFIG_FORM = {
   OPENAI_MAIL: '',
   OPENAI_PASSWORD: '',
 
@@ -20,11 +22,9 @@ export const DEFAULT_CONFIG_FORM = {
   OLLAMA_MODEL: 'gemma4:latest',
 }
 
-export const CONFIG_KEYS = Object.keys(DEFAULT_CONFIG_FORM)
-
-export const createConfigFormState = (source = {}) => {
-  return CONFIG_KEYS.reduce((result, key) => {
-    const defaultValue = DEFAULT_CONFIG_FORM[key]
+const createFormState = (defaults, source = {}) => {
+  return Object.keys(defaults).reduce((result, key) => {
+    const defaultValue = defaults[key]
 
     if (key === 'APP_LOCK_ENABLED') {
       result[key] = source?.[key] === true
@@ -40,6 +40,14 @@ export const createConfigFormState = (source = {}) => {
   }, {})
 }
 
+export const createConfigFormState = (source = {}) => {
+  return createFormState(DEFAULT_LOGIN_CONFIG_FORM, source)
+}
+
+export const createAiConfigFormState = (source = {}) => {
+  return createFormState(DEFAULT_AI_CONFIG_FORM, source)
+}
+
 export const normalizeConfigData = (form = {}) => {
   return {
     APP_LOCK_ENABLED: form.APP_LOCK_ENABLED === true,
@@ -51,7 +59,11 @@ export const normalizeConfigData = (form = {}) => {
     HUG_PASSWORD: String(
       form.HUG_PASSWORD ?? ''
     ),
+  }
+}
 
+export const normalizeAiConfigData = (form = {}) => {
+  return {
     OPENAI_MAIL: String(
       form.OPENAI_MAIL ?? ''
     ).trim(),
@@ -68,7 +80,7 @@ export const normalizeConfigData = (form = {}) => {
       String(
         form.GEMINI_MODEL ?? ''
       ).trim() ||
-      DEFAULT_CONFIG_FORM.GEMINI_MODEL,
+      DEFAULT_AI_CONFIG_FORM.GEMINI_MODEL,
 
     DEEPSEEK_MAIL: String(
       form.DEEPSEEK_MAIL ?? ''
@@ -94,6 +106,6 @@ export const normalizeConfigData = (form = {}) => {
       String(
         form.OLLAMA_MODEL ?? ''
       ).trim() ||
-      DEFAULT_CONFIG_FORM.OLLAMA_MODEL,
+      DEFAULT_AI_CONFIG_FORM.OLLAMA_MODEL,
   }
 }

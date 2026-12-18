@@ -15,12 +15,11 @@ import { useSettingsModal } from './useSettingsModal'
 import OfflineTab from './tabs/OfflineTab'
 
 import {
-  ApiTab,
+  BasicSettingsTab,
   AiSetting,
   UrlTab,
   ConfigTab,
   UITab,
-  WindowTab,
   PromptTab,
   StaffTab,
   AdminTab,
@@ -34,7 +33,7 @@ import { selectIsCompanyAutomationEnabled } from '@/store/slices/authSlice'
 import { ModalPortal } from '@/components/modals/ModalPortal'
 import { useSettingsRoleAccess } from './useSettingsRoleAccess'
 
-const DEFAULT_TAB_ID = 'api'
+const DEFAULT_TAB_ID = 'basic'
 
 // ベースとなるタブ（常に表示）
 const BASE_TABS = [
@@ -44,9 +43,9 @@ const BASE_TABS = [
     component: OfflineTab,
   },
   {
-    id: 'api',
-    label: 'API設定',
-    component: ApiTab,
+    id: 'basic',
+    label: '基本設定',
+    component: BasicSettingsTab,
   },
   { id: 'ai', label: 'AI設定', component: AiSetting },
   {
@@ -97,11 +96,6 @@ const DEBUG_TABS = [
     id: 'url',
     label: 'URL設定',
     component: UrlTab,
-  },
-  {
-    id: 'window',
-    label: 'ウィンドウ設定',
-    component: WindowTab,
   },
 ]
 
@@ -166,7 +160,7 @@ export default function SettingsModal({
 
   /*
    * モーダルを開くたびに
-   * API設定タブへ戻す。
+   * 基本設定タブへ戻す。
    */
   useEffect(() => {
     if (!isOpen) {
@@ -222,7 +216,7 @@ export default function SettingsModal({
   /*
    * 権限やDEBUG_FLGの変更によって
    * 現在のタブが非表示になった場合、
-   * API設定タブへ切り替える。
+   * 基本設定タブへ切り替える。
    */
   useEffect(() => {
     if (!tabs.some((tab) => tab.id === activeTab)) {

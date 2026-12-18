@@ -9,10 +9,7 @@ import { useAppState } from '@/AppStateContext'
 import { usePrompt } from '@/hooks/usePrompt'
 import { useToast } from '@/utils/notifications.jsx'
 
-import {
-  DEFAULT_PROMPTS,
-  PROMPT_DEFINITIONS,
-} from './const'
+import { PROMPT_DEFINITIONS } from './const'
 import PromptSection from './PromptSection'
 import PromptHistoryPanel from './PromptHistoryPanel'
 import { restorePromptHistory } from '@/hooks/usePrompt/history'
@@ -229,10 +226,6 @@ function PromptTab() {
   const companyOnlyDefinitions = visibleDefinitions.filter(
     ({ itemId }) => companyOnlyIds.has(itemId)
   )
-  const hasEditableBasicPrompts = personalAllowedDefinitions.some(
-    ({ key, itemId }) => canEditRecord(promptRecords[key], itemId)
-  )
-
   const changedDefinitions = visibleDefinitions.filter(
     ({ key }) => prompts[key] !== savedPrompts[key]
   )
@@ -242,30 +235,6 @@ function PromptTab() {
   const hasUnauthorizedChanges = changedDefinitions.some(
     ({ key, itemId }) => !canEditRecord(promptRecords[key], itemId)
   )
-
-  /**
-   * 基本プロンプトだけを初期値に戻す。会社共有専用項目は対象外。
-   * DBへの保存は行わない。
-   */
-  const handleReset = () => {
-    if (isLoading || isSaving || !hasEditableBasicPrompts) return
-
-    setPrompts((previous) => {
-      const next = { ...previous }
-
-      for (const { key, itemId } of personalAllowedDefinitions) {
-        if (canEditRecord(promptRecords[key], itemId)) {
-          next[key] = DEFAULT_PROMPTS[key] ?? ''
-        }
-      }
-
-      return next
-    })
-
-    showSuccessToast(
-      '編集可能な基本プロンプトを初期値に戻しました。保存するとデータベースに反映されます。'
-    )
-  }
 
   // Only update the saved prompt; other editors may still contain unsaved drafts.
   const applySavedVersions = (entries) => {
@@ -474,20 +443,6 @@ function PromptTab() {
               ? '選択中のスタッフの個人用プロンプトを表示しています。'
               : '会社共有プロンプトを表示しています。会社共有の編集には権限が必要です。'}
             count={personalAllowedDefinitions.length}
-            actions={(
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  disabled={
-                    isLoading ||
-                    isSaving ||
-                    !hasEditableBasicPrompts
-                  }
-                  className="rounded-md bg-amber-600 px-5 py-2.5 text-white transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  基本プロンプトを初期化
-                </button>
-            )}
           >
             {personalAllowedDefinitions.map(renderPromptEditor)}
           </PromptSection>

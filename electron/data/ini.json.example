@@ -8,22 +8,9 @@
     },
     "ui": {
       "theme": "light",
-      "language": "ja",
-      "autoRefresh": {
-        "enabled": false,
-        "interval": 30000
-      },
       "confirmOnClose": true
     },
     "features": {},
-    "window": {
-      "width": 1200,
-      "height": 800,
-      "minWidth": 800,
-      "minHeight": 600,
-      "maximized": false,
-      "alwaysOnTop": false
-    },
     "notifications": {
       "enabled": true,
       "sound": true,

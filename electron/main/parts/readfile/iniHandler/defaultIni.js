@@ -11,23 +11,10 @@ const DEFAULT_INI = {
       },
       ui: {
         theme: "light",
-        language: "ja",
-        confirmOnClose: true,
-        autoRefresh: {
-          enabled: false,
-          interval: 30000
-        }
+        confirmOnClose: true
       },
       // 後方互換性のため保持
       features: {},
-      window: {
-        width: 1200,
-        height: 800,
-        minWidth: 800,
-        minHeight: 600,
-        maximized: false,
-        alwaysOnTop: false
-      },
       notifications: {
         enabled: true,
         sound: true,
@@ -62,8 +49,6 @@ const DEFAULT_INI = {
     
     // 開発環境用の設定
     if (options.dev) {
-      config.appSettings.window.width = 1024;
-      config.appSettings.window.height = 768;
       config.appSettings.ui.theme = "dark";
       config.apiSettings.debugFlg = "true";
     }

@@ -6,6 +6,7 @@ import { useToast } from '@/utils/notifications.jsx'
 import { FORCED_AI_MODE, resolveAiMode, selectCanChooseAiMode } from '@/utils/aiModePolicy'
 import UsageCharts from './UsageCharts'
 import UseModelSetting from './UseModelSetting'
+import LocalAiSettings from './LocalAiSettings'
 
 const AI_OPTIONS = [
   ['gemini', 'Gemini'], ['chatGPT', 'ChatGPT'], ['LaravelApi', 'Laravel API'],
@@ -82,17 +83,19 @@ export default function AiSetting({ isActive = true }) {
   return (
     <div className="space-y-5 p-4 text-gray-800">
       <div className="rounded-lg border border-gray-200 bg-white p-4">
-        <label htmlFor="settings-ai-type" className="mb-2 block font-semibold">AI種別</label>
-        <div className="flex flex-wrap gap-3">
-          <select id="settings-ai-type" value={canChooseAi ? selected : FORCED_AI_MODE} onChange={(event) => setSelected(event.target.value)} disabled={saving || !canChooseAi} className="rounded-md border border-gray-300 px-3 py-2 disabled:bg-gray-100">
-            {(canChooseAi ? AI_OPTIONS : [[FORCED_AI_MODE, 'Laravel API']]).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        <p className="mb-2 font-semibold">現在利用するAI</p>
+        {canChooseAi ? <div className="flex flex-wrap gap-3">
+          <select id="settings-ai-type" aria-label="AI種別" value={selected} onChange={(event) => setSelected(event.target.value)} disabled={saving} className="rounded-md border border-gray-300 px-3 py-2 disabled:bg-gray-100">
+            {AI_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
-          {canChooseAi && <button type="button" onClick={save} disabled={saving} className="rounded-md bg-blue-600 px-4 py-2 text-white disabled:opacity-50">{saving ? '保存中…' : 'AI種別を保存'}</button>}
-        </div>
+          <button type="button" onClick={save} disabled={saving} className="rounded-md bg-blue-600 px-4 py-2 text-white disabled:opacity-50">{saving ? '保存中…' : 'AI種別を保存'}</button>
+        </div> : <p className="text-sm text-gray-700">Laravel API（管理権限がないため固定）</p>}
       
       </div>
 
-      {data && <UseModelSetting data={data} onSaved={refresh} />}
+      {canChooseAi && selected !== FORCED_AI_MODE && <LocalAiSettings />}
+
+      {canChooseAi && data && <UseModelSetting data={data} onSaved={refresh} />}
 
       <div className="rounded-lg border border-gray-200 bg-white p-4" aria-busy={loading}>
         <div className="mb-3 flex items-center justify-between gap-3">
@@ -103,11 +106,11 @@ export default function AiSetting({ isActive = true }) {
         {loading && <p role="status">Laravelから取得しています…</p>}
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         {data && <>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          {canChooseAi && <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
             <dt>提供元</dt><dd>{data.provider}</dd>
             <dt>使用モデル</dt><dd className="break-all">{data.display_name}（{data.model}）</dd>
             <dt>認証アカウント</dt><dd>{data.account?.name}（職員ID: {data.account?.staff_id}）</dd>
-          </dl>
+          </dl>}
           {!data.usage_tracked ? <p className="mt-4 text-sm">Ollamaは使用量の記録・残量管理の対象外です。</p> : <>
             <h4 className="mb-2 mt-5 font-semibold">自分の今月の使用量（日本時間）</h4>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
@@ -117,7 +120,7 @@ export default function AiSetting({ isActive = true }) {
               <dt>実行回数</dt><dd>{number(usage?.request_count)} 回</dd>
             </dl>
             {usage?.unconfirmed > 0 && <p className="mt-2 text-sm text-amber-700">使用量未確定の実行が{number(usage.unconfirmed)}件あります。</p>}
-            <h4 className="mb-2 mt-5 font-semibold">全体の推定残量（{budget?.period === 'daily' ? '本日' : '今月'}・日本時間）</h4>
+            {canChooseAi && <><h4 className="mb-2 mt-5 font-semibold">全体の推定残量（{budget?.period === 'daily' ? '本日' : '今月'}・日本時間）</h4>
             {budget ? <>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
                 <dt>独自の上限</dt><dd>{number(budget.limit)} トークン</dd>
@@ -128,12 +131,12 @@ export default function AiSetting({ isActive = true }) {
               {budget.exceeded > 0 && <p className="mt-2 text-sm text-red-600">上限を{number(budget.exceeded)}トークン超過しています。</p>}
               {budget.unconfirmed > 0 && <p className="mt-2 text-sm text-amber-700">全体に使用量未確定の実行が{number(budget.unconfirmed)}件あり、残量が多く表示される可能性があります。</p>}
               <p className="mt-2 text-xs text-gray-500">Google公式の残量ではなく、独自上限から記録済み使用量を引いた推定値です。</p>
-            </> : <p className="text-sm text-gray-600">上限未設定です。管理者がFilamentの「AI種別」で設定すると表示されます。</p>}
+            </> : <p className="text-sm text-gray-600">上限未設定です。管理者がFilamentの「AI種別」で設定すると表示されます。</p>}</>}
           </>}
           <p className="mt-4 text-xs text-gray-500">取得日時: {date(data.fetched_at)}</p>
         </>}
       </div>
-      <UsageCharts isActive={isActive} />
+      {canChooseAi && <UsageCharts isActive={isActive} />}
     </div>
   )
 }

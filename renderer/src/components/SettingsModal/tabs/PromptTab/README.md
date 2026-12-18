@@ -30,7 +30,3 @@
 - 保存・復元時はexpected_history_idを送信します。他の操作で最新版が変わっていた場合は409で拒否します。
 - 履歴APIは /api/ai-prompts/{promptId}/histories（一覧）、/{historyId}（本文）、/{historyId}/restore（POST）です。
 - 既存のai_prompts / ai_prompt_historiesを使用するため、追加SQLは不要です。ElectronのPreload変更後は再起動してください。
-
-## 初期化の対象
-
-「基本プロンプトを初期化」は基本プロンプトの見出し内に配置します。基本プロンプトのうち編集可能な項目だけを初期値へ戻します。会社共有専用プロンプトは初期化せず、編集中の内容も保持します。初期化だけではDBに保存されません。

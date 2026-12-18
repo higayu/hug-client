@@ -170,26 +170,11 @@ export const MESSAGES = {
 // ⚙️ 設定値
 // ==========================
 export const DEFAULTS = {
-  // ウィンドウ設定
-  WINDOW: {
-    WIDTH: 1200,
-    HEIGHT: 800,
-    MIN_WIDTH: 800,
-    MIN_HEIGHT: 600,
-    MAXIMIZED: false,
-    ALWAYS_ON_TOP: false
-  },
-  
   // UI設定
   UI: {
     THEME: "light",
-    LANGUAGE: "ja",
     SHOW_CLOSE_BUTTONS: true,
-    CONFIRM_ON_CLOSE: true, // 追加: ウィンドウ閉じる時の確認
-    AUTO_REFRESH: {
-      ENABLED: false,
-      INTERVAL: 30000
-    }
+    CONFIRM_ON_CLOSE: true // 追加: ウィンドウ閉じる時の確認
   },
   
   // 通知設定

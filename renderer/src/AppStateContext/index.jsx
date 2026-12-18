@@ -378,14 +378,6 @@ export function AppStateProvider({
     ]
   )
 
-  const getWindowSettings = useCallback(
-    () =>
-      iniState.appSettings.window,
-    [
-      iniState,
-    ]
-  )
-
   const getApiSettings = useCallback(
     () =>
       iniState.apiSettings ?? {},
@@ -1234,7 +1226,6 @@ export function AppStateProvider({
 
         isFeatureEnabled,
         getUISettings,
-        getWindowSettings,
 
         updateAppState,
         setDatabaseType,

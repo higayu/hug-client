@@ -94,20 +94,20 @@
 | renderer/src/components/SettingsModal/tabs/Admin/WebAutomation/components/WebAutomationInstruction.jsx:34 | showErrorToast | showErrorToast('出力する指示書がありません') |
 | renderer/src/components/SettingsModal/tabs/Admin/WebAutomation/components/WebAutomationInstruction.jsx:46 | showSuccessToast | showSuccessToast('指示書の出力を開始しました') |
 | renderer/src/components/SettingsModal/tabs/Admin/WebAutomation/components/WebAutomationInstruction.jsx:49 | showErrorToast | showErrorToast('指示書の出力に失敗しました') |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:277 | showErrorToast | showErrorToast('所属していない施設は選択できません') |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:318 | showErrorToast | showErrorToast(result?.error &#124;&#124; 'デバッグフラグの更新に失敗しました') |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:338 | showSuccessToast | showSuccessToast(`デバッグモードを${newValue ? '有効' : '無効'}にしました`) |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:343 | showErrorToast | showErrorToast(error?.message &#124;&#124; 'デバッグフラグの更新に失敗しました') |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:356 | showErrorToast | showErrorToast('認証情報または施設所属データを取得できていません') |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:361 | showErrorToast | showErrorToast('自分が所属する施設を選択してください') |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:489 | showErrorToast | showErrorToast( 'API設定は保存しましたが、データの再取得に失敗しました' ) |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:497 | showSuccessToast | showSuccessToast( 'API設定を保存し、データを再読み込みしました' ) |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:512 | showErrorToast | showErrorToast( error?.message &#124;&#124; 'API設定の保存に失敗しました' ) |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:566 | showErrorToast | showErrorToast('ini.jsonは初期化しましたが、データの再取得に失敗しました') |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:568 | showSuccessToast | showSuccessToast('ini.jsonを初期値に戻しました') |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:572 | showErrorToast | showErrorToast(error?.message &#124;&#124; 'ini.jsonの初期化に失敗しました') |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:591 | showSuccessToast | showSuccessToast('API設定を再読み込みしました') |
-| renderer/src/components/SettingsModal/tabs/ApiTab/index.jsx:593 | showErrorToast | showErrorToast(error?.message &#124;&#124; 'API設定の再読み込みに失敗しました') |
+| renderer/src/components/SettingsModal/tabs/BasicSettingsTab/index.jsx:277 | showErrorToast | showErrorToast('所属していない施設は選択できません') |
+| renderer/src/components/SettingsModal/tabs/UITab/index.jsx:193 | showErrorToast | showErrorToast(result?.error &#124;&#124; 'デバッグフラグの更新に失敗しました') |
+| renderer/src/components/SettingsModal/tabs/UITab/index.jsx:205 | showSuccessToast | showSuccessToast(`デバッグモードを${newValue ? '有効' : '無効'}にしました`) |
+| renderer/src/components/SettingsModal/tabs/UITab/index.jsx:210 | showErrorToast | showErrorToast(error?.message &#124;&#124; 'デバッグフラグの更新に失敗しました') |
+| renderer/src/components/SettingsModal/tabs/BasicSettingsTab/index.jsx:356 | showErrorToast | showErrorToast('認証情報または施設所属データを取得できていません') |
+| renderer/src/components/SettingsModal/tabs/BasicSettingsTab/index.jsx:361 | showErrorToast | showErrorToast('自分が所属する施設を選択してください') |
+| renderer/src/components/SettingsModal/tabs/BasicSettingsTab/index.jsx:489 | showErrorToast | showErrorToast( '基本設定は保存しましたが、データの再取得に失敗しました' ) |
+| renderer/src/components/SettingsModal/tabs/BasicSettingsTab/index.jsx:497 | showSuccessToast | showSuccessToast( '基本設定を保存し、データを再読み込みしました' ) |
+| renderer/src/components/SettingsModal/tabs/BasicSettingsTab/index.jsx:512 | showErrorToast | showErrorToast( error?.message &#124;&#124; '基本設定の保存に失敗しました' ) |
+| renderer/src/components/SettingsModal/tabs/BasicSettingsTab/index.jsx:566 | showErrorToast | showErrorToast('ini.jsonは初期化しましたが、データの再取得に失敗しました') |
+| renderer/src/components/SettingsModal/tabs/BasicSettingsTab/index.jsx:568 | showSuccessToast | showSuccessToast('ini.jsonを初期値に戻しました') |
+| renderer/src/components/SettingsModal/tabs/BasicSettingsTab/index.jsx:572 | showErrorToast | showErrorToast(error?.message &#124;&#124; 'ini.jsonの初期化に失敗しました') |
+| renderer/src/components/SettingsModal/tabs/BasicSettingsTab/index.jsx:591 | showSuccessToast | showSuccessToast('基本設定を再読み込みしました') |
+| renderer/src/components/SettingsModal/tabs/BasicSettingsTab/index.jsx:593 | showErrorToast | showErrorToast(error?.message &#124;&#124; '基本設定の再読み込みに失敗しました') |
 | renderer/src/components/SettingsModal/tabs/ConfigTab/index.jsx:136 | showSuccessToast | showSuccessToast('Config.jsonを保存し、データを再取得しました') |
 | renderer/src/components/SettingsModal/tabs/ConfigTab/index.jsx:139 | showSuccessToast | showSuccessToast('Config.jsonの保存は成功しましたが、データ再取得に失敗しました') |
 | renderer/src/components/SettingsModal/tabs/ConfigTab/index.jsx:145 | showErrorToast | showErrorToast( error?.message &#124;&#124; 'Config.jsonの保存に失敗しました' ) |
@@ -136,10 +136,6 @@
 | renderer/src/components/SettingsModal/tabs/UrlTab/index.jsx:81 | showErrorToast | showErrorToast( error?.message &#124;&#124; 'URL設定の保存に失敗しました' ) |
 | renderer/src/components/SettingsModal/tabs/UrlTab/index.jsx:104 | showSuccessToast | showSuccessToast('URL設定を再読み込みしました') |
 | renderer/src/components/SettingsModal/tabs/UrlTab/index.jsx:108 | showErrorToast | showErrorToast( error?.message &#124;&#124; 'URL設定の再読み込みに失敗しました' ) |
-| renderer/src/components/SettingsModal/tabs/WindowTab/index.jsx:178 | showSuccessToast | showSuccessToast( 'ウィンドウ設定を保存しました' ) |
-| renderer/src/components/SettingsModal/tabs/WindowTab/index.jsx:187 | showErrorToast | showErrorToast( error?.message &#124;&#124; 'ウィンドウ設定の保存に失敗しました' ) |
-| renderer/src/components/SettingsModal/tabs/WindowTab/index.jsx:217 | showSuccessToast | showSuccessToast( 'ウィンドウ設定を再読み込みしました' ) |
-| renderer/src/components/SettingsModal/tabs/WindowTab/index.jsx:226 | showErrorToast | showErrorToast( error?.message &#124;&#124; 'ウィンドウ設定の再読み込みに失敗しました' ) |
 | renderer/src/components/ui/CopyButton/index.jsx:55 | showSuccessToast | showSuccessToast("コピーしました") |
 | renderer/src/components/ui/CopyButton/index.jsx:58 | showErrorToast | showErrorToast("コピーに失敗しました") |
 | renderer/src/components/ui/DateSelect/index.jsx:41 | showInfoToast | showInfoToast( `📅 日付を ${selectedDate} に設定しました` ) |
@@ -192,7 +188,7 @@
 | renderer/src/windows/MainWindow/MainContent/Sidebar/NomalMode/Dashboard/TabsContainer/FanContent/SelectChildren/TodayChildrenList/ChildAttendancePanel/index.jsx:715 | showSuccessToast | showSuccessToast('欠席モーダルを開きました') |
 | renderer/src/windows/MainWindow/MainContent/Sidebar/NomalMode/Dashboard/TabsContainer/FanContent/SelectChildren/TodayChildrenList/ChildAttendancePanel/index.jsx:717 | showErrorToast | showErrorToast(res?.error &#124;&#124; '欠席モーダル表示に失敗しました') |
 | renderer/src/windows/MainWindow/MainContent/Sidebar/NomalMode/Dashboard/TabsContainer/FanContent/SelectChildren/TodayChildrenList/ChildAttendancePanel/index.jsx:721 | showErrorToast | showErrorToast(String(error?.message &#124;&#124; error)) |
-| renderer/src/windows/MainWindow/MainContent/Sidebar/NomalMode/Dashboard/TabsContainer/InsertChildren/ChildrenTableList/index.jsx:232 | showErrorToast | showErrorToast("API設定が未選択です") |
+| renderer/src/windows/MainWindow/MainContent/Sidebar/NomalMode/Dashboard/TabsContainer/InsertChildren/ChildrenTableList/index.jsx:232 | showErrorToast | showErrorToast("基本設定が未選択です") |
 | renderer/src/windows/MainWindow/MainContent/Sidebar/NomalMode/Dashboard/TabsContainer/InsertChildren/ChildrenTableList/index.jsx:238 | showErrorToast | showErrorToast("施設IDが取得できません") |
 | renderer/src/windows/MainWindow/MainContent/Sidebar/NomalMode/Dashboard/TabsContainer/InsertChildren/ChildrenTableList/index.jsx:244 | showErrorToast | showErrorToast("職員IDが取得できません") |
 | renderer/src/windows/MainWindow/MainContent/Sidebar/NomalMode/Dashboard/TabsContainer/InsertChildren/ChildrenTableList/index.jsx:250 | showErrorToast | showErrorToast("曜日IDが取得できません") |

@@ -6,78 +6,36 @@ import {
 import { useAppState } from '@/AppStateContext'
 import { useToast } from '@/utils/notifications.jsx'
 
-const clamp = (
-  value,
-  minimum,
-  maximum
-) => {
-  return Math.min(
-    Math.max(value, minimum),
-    maximum
-  )
-}
-
-const intervalToSeconds = (value) => {
-  const numericValue = Number(value)
-
-  if (!Number.isFinite(numericValue)) {
-    return 30
-  }
-
-  /*
-   * 1000以上はミリ秒として扱う。
-   * 30000 -> 30秒
-   */
-  if (numericValue >= 1000) {
-    return clamp(
-      Math.round(numericValue / 1000),
-      10,
-      300
-    )
-  }
-
-  /*
-   * 古い設定で秒数がそのまま保存されている場合にも対応。
-   */
-  return clamp(
-    Math.round(numericValue),
-    10,
-    300
-  )
-}
-
 const createFormState = (iniState) => {
   const ui =
     iniState?.appSettings?.ui ?? {}
 
   return {
-    language:
-      ui.language === 'en'
-        ? 'en'
-        : 'ja',
-
-    autoRefreshEnabled:
-      ui.autoRefresh?.enabled === true,
-
-    refreshIntervalSeconds:
-      intervalToSeconds(
-        ui.autoRefresh?.interval
-      ),
+    normalModeView:
+      iniState?.apiSettings?.normalModeView === 'simpleBoard'
+        ? 'simpleBoard'
+        : 'dashboard',
 
     confirmOnClose:
       ui.confirmOnClose !== false,
+
+    debugFlg: [true, 'true', 1, '1'].includes(
+      iniState?.apiSettings?.debugFlg
+    ),
   }
 }
 
 function UITab() {
   const [isSaving, setIsSaving] = useState(false)
   const [isReloading, setIsReloading] = useState(false)
+  const [isUpdatingDebug, setIsUpdatingDebug] = useState(false)
 
   const {
     iniState,
     loadIni,
     saveIni,
     setIniState,
+    updateAppState,
   } = useAppState()
 
   const {
@@ -93,6 +51,8 @@ function UITab() {
     setForm(createFormState(iniState))
   }, [
     iniState?.appSettings?.ui,
+    iniState?.apiSettings?.normalModeView,
+    iniState?.apiSettings?.debugFlg,
   ])
 
   const handleChange = (event) => {
@@ -121,16 +81,6 @@ function UITab() {
     setIsSaving(true)
 
     try {
-      const refreshIntervalSeconds =
-        clamp(
-          Number.parseInt(
-            form.refreshIntervalSeconds,
-            10
-          ) || 30,
-          10,
-          300
-        )
-
       const currentAppSettings =
         iniState?.appSettings ?? {}
 
@@ -141,38 +91,34 @@ function UITab() {
         ...currentUi,
 
         theme: 'light',
-        language: form.language,
 
         confirmOnClose:
           form.confirmOnClose,
-
-        autoRefresh: {
-          ...(currentUi.autoRefresh ?? {}),
-
-          enabled:
-            form.autoRefreshEnabled,
-
-          /*
-           * ini.jsonにはミリ秒で保存
-           */
-          interval:
-            refreshIntervalSeconds * 1000,
-        },
       }
+
+      // Remove the obsolete setting when saving an existing ini.json.
+      delete nextUi.autoRefresh
+      delete nextUi.language
+
+      const nextAppSettings = {
+        ...currentAppSettings,
+        ui: nextUi,
+      }
+
+      delete nextAppSettings.window
 
       const nextIniState = {
         ...iniState,
 
-        appSettings: {
-          ...currentAppSettings,
-          ui: nextUi,
-        },
+        appSettings: nextAppSettings,
 
         userPreferences:
           iniState?.userPreferences ?? {},
 
-        apiSettings:
-          iniState?.apiSettings ?? {},
+        apiSettings: {
+          ...(iniState?.apiSettings ?? {}),
+          normalModeView: form.normalModeView,
+        },
       }
 
       const result =
@@ -191,6 +137,9 @@ function UITab() {
       }
 
       setIniState(nextIniState)
+      updateAppState({
+        NORMAL_MODE_VIEW: form.normalModeView,
+      })
 
       setForm(
         createFormState(nextIniState)
@@ -227,6 +176,45 @@ function UITab() {
     }
   }
 
+  const handleDebugFlgChange = async (newValue) => {
+    if (isUpdatingDebug) return
+
+    setIsUpdatingDebug(true)
+    setForm((previous) => ({ ...previous, debugFlg: newValue }))
+
+    try {
+      const result = await window.electronAPI.updateIniSetting(
+        'apiSettings.debugFlg',
+        String(newValue)
+      )
+
+      if (!result?.success) {
+        throw new Error(
+          result?.error || 'デバッグフラグの更新に失敗しました'
+        )
+      }
+
+      setIniState((previous) => ({
+        ...previous,
+        apiSettings: {
+          ...previous?.apiSettings,
+          debugFlg: String(newValue),
+        },
+      }))
+      updateAppState({ DEBUG_FLG: newValue })
+      showSuccessToast(
+        `デバッグモードを${newValue ? '有効' : '無効'}にしました`
+      )
+    } catch (error) {
+      setForm((previous) => ({ ...previous, debugFlg: !newValue }))
+      showErrorToast(
+        error?.message || 'デバッグフラグの更新に失敗しました'
+      )
+    } finally {
+      setIsUpdatingDebug(false)
+    }
+  }
+
   const handleReload = async () => {
     if (isSaving || isReloading) {
       return
@@ -247,6 +235,15 @@ function UITab() {
       setForm(
         createFormState(loadedIni)
       )
+      updateAppState({
+        NORMAL_MODE_VIEW:
+          loadedIni.apiSettings?.normalModeView === 'simpleBoard'
+            ? 'simpleBoard'
+            : 'dashboard',
+        DEBUG_FLG: [true, 'true', 1, '1'].includes(
+          loadedIni.apiSettings?.debugFlg
+        ),
+      })
 
       showSuccessToast(
         'UI設定を再読み込みしました'
@@ -267,7 +264,7 @@ function UITab() {
   }
 
   const isProcessing =
-    isSaving || isReloading
+    isSaving || isReloading || isUpdatingDebug
 
   return (
     <div>
@@ -278,61 +275,23 @@ function UITab() {
       <div className="mb-6">
         <div className="mb-3 flex items-center py-2">
           <label
-            htmlFor="language-select"
+            htmlFor="ui-normal-mode-view"
             className="min-w-[120px] font-medium text-gray-700"
           >
-            言語:
+            通常モード表示:
           </label>
 
           <select
-            id="language-select"
-            name="language"
-            value={form.language}
+            id="ui-normal-mode-view"
+            name="normalModeView"
+            value={form.normalModeView}
             onChange={handleChange}
-            className="max-w-[200px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            disabled={isProcessing}
+            className="max-w-[300px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all disabled:cursor-not-allowed disabled:bg-gray-100"
           >
-            <option value="ja">
-              日本語
-            </option>
-
-            <option value="en">
-              English
-            </option>
+            <option value="simpleBoard">簡易版</option>
+            <option value="dashboard">通常版（ダッシュボード）</option>
           </select>
-        </div>
-
-        <label className="mb-3 flex cursor-pointer items-center gap-2 py-2 font-medium text-gray-700">
-          <input
-            type="checkbox"
-            id="auto-refresh"
-            name="autoRefreshEnabled"
-            checked={form.autoRefreshEnabled}
-            onChange={handleChange}
-            className="h-[18px] w-[18px] accent-blue-600"
-          />
-
-          <span>自動リフレッシュ</span>
-        </label>
-
-        <div className="mb-3 flex items-center py-2">
-          <label
-            htmlFor="refresh-interval"
-            className="min-w-[120px] font-medium text-gray-700"
-          >
-            リフレッシュ間隔（秒）:
-          </label>
-
-          <input
-            type="number"
-            id="refresh-interval"
-            name="refreshIntervalSeconds"
-            value={form.refreshIntervalSeconds}
-            onChange={handleChange}
-            min="10"
-            max="300"
-            disabled={!form.autoRefreshEnabled}
-            className="max-w-[200px] flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm transition-all focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-gray-100"
-          />
         </div>
 
         <label className="mb-3 flex cursor-pointer items-center gap-2 py-2 font-medium text-gray-700">
@@ -350,6 +309,54 @@ function UITab() {
           </span>
         </label>
       </div>
+
+      <section className="mb-6 border-t border-gray-200 pt-4">
+        <h4 className="mb-3 font-semibold text-gray-800">
+          開発者向け設定
+        </h4>
+
+        <div className="flex flex-wrap items-center gap-4 py-2">
+          <span className="min-w-[120px] font-medium text-gray-700">
+            🐞 デバッグモード:
+          </span>
+
+          <button
+            type="button"
+            onClick={() => handleDebugFlgChange(!form.debugFlg)}
+            disabled={isProcessing}
+            className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${form.debugFlg ? 'bg-blue-600' : 'bg-gray-200'}`}
+            role="switch"
+            aria-checked={form.debugFlg}
+          >
+            <span
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${form.debugFlg ? 'translate-x-5' : 'translate-x-0'}`}
+            />
+          </button>
+
+          <span className={`text-sm font-medium ${form.debugFlg ? 'text-green-600' : 'text-gray-500'}`}>
+            {isUpdatingDebug
+              ? '更新中...'
+              : form.debugFlg ? '🟢 有効' : '⚪ 無効'}
+          </span>
+
+          <span className="text-xs text-gray-500">
+            有効にすると開発者向け機能が表示されます
+          </span>
+        </div>
+
+        {form.debugFlg && (
+          <div className="mt-2 rounded-md border border-yellow-200 bg-yellow-50 p-3 sm:ml-[120px]">
+            <p className="text-sm font-medium text-yellow-800">
+              ⚠️ デバッグモードが有効です
+            </p>
+            <ul className="mt-1 list-inside list-disc space-y-0.5 text-xs text-yellow-700">
+              <li>開発者ツール（DevTools）が利用可能になります</li>
+              <li>詳細なデバッグログがコンソールに出力されます</li>
+              <li>アプリケーションの動作確認用の追加機能が表示されます</li>
+            </ul>
+          </div>
+        )}
+      </section>
 
       <div className="mb-6 flex gap-2.5">
         <button

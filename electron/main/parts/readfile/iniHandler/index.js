@@ -15,7 +15,10 @@ const INI_IPC_CHANNELS = [
 function removeRetiredUiSettings(data) {
   if (data.appSettings?.ui) {
     delete data.appSettings.ui.showCloseButtons;
+    delete data.appSettings.ui.language;
+    delete data.appSettings.ui.autoRefresh;
   }
+  if (data.appSettings) delete data.appSettings.window;
 }
 
 function removeHandlerIfRegistered(ipcMain, channel) {

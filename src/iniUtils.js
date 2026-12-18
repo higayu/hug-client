@@ -36,20 +36,10 @@ function getDefaultIni() {
       autoLogin: { enabled: true },
       ui: {
         theme: "light",
-        language: "ja",
         confirmOnClose: true,
-        autoRefresh: { enabled: false, interval: 30000 },
       },
       features: {
         getUrl: { enabled: false, buttonText: "URL取得", buttonColor: "#762e8c" },
-      },
-      window: {
-        width: 1200,
-        height: 800,
-        minWidth: 800,
-        minHeight: 600,
-        maximized: false,
-        alwaysOnTop: false,
       },
       notifications: { enabled: true, sound: true, desktop: true },
     },

@@ -1,5 +1,20 @@
 // main/closeConfirmation.js
+const fs = require("fs");
 const { app, dialog } = require("electron");
+const { getIniPath } = require("./parts/utils/pathResolver");
+
+function isCloseConfirmationEnabled() {
+  try {
+    const ini = JSON.parse(fs.readFileSync(getIniPath(), "utf8"));
+    return ini?.appSettings?.ui?.confirmOnClose !== false;
+  } catch (error) {
+    console.warn(
+      "[closeConfirmation] ini.jsonを読み込めないため終了確認を表示します:",
+      error?.message ?? error,
+    );
+    return true;
+  }
+}
 
 function registerCloseConfirmation(mainWindow) {
   let shouldClose = false;
@@ -7,6 +22,7 @@ function registerCloseConfirmation(mainWindow) {
 
   mainWindow.on("close", async (event) => {
     if (shouldClose || app.isQuittingForUpdate) return;
+    if (!isCloseConfirmationEnabled()) return;
 
     event.preventDefault();
 

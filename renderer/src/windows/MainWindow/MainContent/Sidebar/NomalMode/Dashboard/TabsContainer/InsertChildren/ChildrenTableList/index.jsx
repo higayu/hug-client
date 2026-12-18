@@ -223,7 +223,7 @@ function ChildrenTableList() {
   // =============================================================
   const handleConfirm = async (selectedChildren) => {
     if (!databaseType) {
-      showErrorToast("API設定が未選択です");
+      showErrorToast("基本設定が未選択です");
       setShowConfirmModal(false);
       return false;
     }
