@@ -1,9 +1,12 @@
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useId, useState } from "react";
+import { useAppState } from "@/AppStateContext";
+import { useSelector } from "react-redux";
+import { selectSpaceChildId } from "@/store/workSpaceSelectors.js";
 import { useToast } from "@/utils/notifications.jsx";
 import CatLoadingDialog from "@/components/ui/CatLoadingDialog";
 import PromptPanel from "./PromptPanel";
-import { AI_PROMPT_COMPONENT_MAP } from "./PromptBox";
+import { AiRecordEditor } from "./AiRecordEditor";
 import { sendPromptToLaravelApi } from "./send/sendPromptToLaravelApi";
 
 // ==========================================
@@ -185,13 +188,22 @@ export default function LaravelApiContent({
   onPromptChange,
   onPromptTabsChange,
 }) {
+  const apiResultId = useId();
   const {
     showSuccessToast,
     showErrorToast,
     showInfoToast,
   } = useToast();
 
-  const [laravelApiResults, setLaravelApiResults] = useState({});
+  const { CURRENT_YMD, STAFF_ID, DATABASE_TYPE, CURRENT_DAY_OF_WEEK } = useAppState();
+  const selectedChildId = useSelector(selectSpaceChildId(spaceId));
+  // 他の児童・日付・職員の回答を誤ってメモに反映しない。
+  const memoContextKey = JSON.stringify([
+    spaceId, CURRENT_YMD, CURRENT_DAY_OF_WEEK?.weekdayId, STAFF_ID, DATABASE_TYPE, String(selectedChildId ?? ""),
+  ]);
+  const [resultsByContext, setLaravelApiResults] = useState({});
+  const laravelApiResults = resultsByContext[memoContextKey] ?? {};
+
   const [selectedModelId, setSelectedModelId] = useState("");
   const [modelSettings, setModelSettings] = useState(null);
   const [modelBusy, setModelBusy] = useState(true);
@@ -243,6 +255,12 @@ export default function LaravelApiContent({
       setPendingAiRequests((count) => count + 1);
 
       try {
+        // 再送信時は以前の回答を反映できないようにする。
+        setLaravelApiResults((prev) => {
+          const nextResults = { ...prev[memoContextKey] };
+          delete nextResults[promptKey];
+          return { ...prev, [memoContextKey]: nextResults };
+        });
         showInfoToast("Laravel API に送信中…");
         // ------------------------------------------
         // API送信
@@ -264,7 +282,7 @@ export default function LaravelApiContent({
 
         setLaravelApiResults((prev) => ({
           ...prev,
-          [promptKey]: text,
+          [memoContextKey]: { ...prev[memoContextKey], [promptKey]: text },
         }));
 
         // ------------------------------------------
@@ -336,7 +354,7 @@ export default function LaravelApiContent({
         setPendingAiRequests((count) => Math.max(0, count - 1));
       }
     },
-    [modelBusy, selectedModelId, showErrorToast, showInfoToast, showSuccessToast]
+    [memoContextKey, modelBusy, selectedModelId, showErrorToast, showInfoToast, showSuccessToast]
   );
 
   // ==========================================
@@ -344,26 +362,31 @@ export default function LaravelApiContent({
   // ==========================================
 
   const renderLaravelApiResultArea = useCallback(
-    ({ promptKey, label }) => (
+    ({ promptKey, label }) => Object.prototype.hasOwnProperty.call(laravelApiResults, promptKey) ? (
       <div className="flex flex-col gap-1">
-        <label className="font-bold text-gray-700 block mb-1">
+        <label
+          htmlFor={`api-result-${apiResultId}-${promptKey}`}
+          className="font-bold text-gray-700 block mb-1"
+        >
           {label || "Laravel API 返却値"}
         </label>
 
         <textarea
-          className="w-full h-40 p-2 border bg-gray-50 text-gray-900 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
-          placeholder="Laravel API の返却値がここに入ります"
+          className="w-full h-40 p-2 border border-indigo-200 bg-purple-200 text-gray-900 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          id={`api-result-${apiResultId}-${promptKey}`}
+          disabled={pendingAiRequests > 0}
+          placeholder="Laravel API の返却値がここに入ります1"
           value={laravelApiResults[promptKey] || ""}
           onChange={(e) =>
             setLaravelApiResults((prev) => ({
               ...prev,
-              [promptKey]: e.target.value,
+              [memoContextKey]: { ...prev[memoContextKey], [promptKey]: e.target.value },
             }))
           }
         />
       </div>
-    ),
-    [laravelApiResults]
+    ) : null,
+    [apiResultId, laravelApiResults, memoContextKey, pendingAiRequests]
   );
 
   // ==========================================
@@ -398,12 +421,15 @@ export default function LaravelApiContent({
       />
       <PromptPanel
         spaceId={spaceId}
-        componentMap={AI_PROMPT_COMPONENT_MAP}
+        componentMap={AiRecordEditor}
         activeKey={activePromptKey}
         onActiveKeyChange={onPromptChange}
         onTabsChange={onPromptTabsChange}
         sendPrompt={sendPrompt}
         laravelApiResults={laravelApiResults}
+        memoContextKey={memoContextKey}
+        aiBusy={pendingAiRequests > 0}
+        sendDisabled={modelBusy}
         aiName="Laravel API"
         renderLaravelApiResultArea={renderLaravelApiResultArea}
       />
