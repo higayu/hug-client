@@ -32,7 +32,11 @@
     "iconv-lite": "^0.7.0",
     "marked": "^18.4.2",
     "puppeteer": "^24.23.0",
+    "react-markdown": "^10.1.0",
     "recharts": "3.10.1",
+    "rehype-raw": "^7.0.0",
+    "rehype-sanitize": "^6.0.0",
+    "remark-gfm": "^4.0.1",
     "sonner": "^2.0.8",
     "sqlite3": "^5.1.7"
   },
