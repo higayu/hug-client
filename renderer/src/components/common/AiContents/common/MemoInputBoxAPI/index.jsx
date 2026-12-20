@@ -18,6 +18,7 @@ import { isMemoAutoSaveEnabled, normalizeMemoAutoSaveInterval } from "@/utils/me
 import { PersonalRecordButton } from '@/components/common/hug_function';
 import CopyButton from "@/components/ui/CopyButton";
 import { ArrowDownIcon, EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
+import { Save, Sparkles } from "lucide-react";
 
 export default function MemoInputBoxAPI({
   memoType,
@@ -30,6 +31,12 @@ export default function MemoInputBoxAPI({
   aiName = "API",
   onApplyToAiText,
   applyToAiTextDisabled = false,
+  // Laravel API: メモを直接送信し、回答欄の直後からメモへ反映する。
+  onSendMemo,
+  sending = false,
+  sendDisabled = false,
+  resultArea,
+  children,
 }) {
   const textareaRef = useRef(null);
 
@@ -49,7 +56,7 @@ export default function MemoInputBoxAPI({
   const spaceChildId = useSelector(selectSpaceChildId(spaceId));
   const spaceChildName = useSelector(selectSpaceChildName(spaceId));
   // 児童を直接渡す使い方と、作業スペースから参照する使い方に対応する。
-  const selectedChildId = String(childId ?? spaceChildId);
+  const selectedChildId = String(childId ?? spaceChildId ?? "");
   const selectedChildName = childName ?? spaceChildName;
   const { saveTemp1, saveTemp2, loadTemp } = useNote();
   const { STAFF_ID, CURRENT_DAY_OF_WEEK, DATABASE_TYPE, iniState } = useAppState();
@@ -429,7 +436,7 @@ export default function MemoInputBoxAPI({
   }
 
   function handleApplyApiResult() {
-    if (!selectedChildId || !apiResult.trim()) {
+    if (!selectedChildId || !apiResult.trim() || (onSendMemo && sending)) {
       return;
     }
 
@@ -473,6 +480,27 @@ export default function MemoInputBoxAPI({
 
   return (
     <div className="mt-3">
+      {onSendMemo && children && (
+        <div className="flex flex-col gap-2 mb-3">
+          {children}
+        </div>
+      )}
+      {onSendMemo && resultArea && (
+        <div className="mb-3 flex flex-col gap-2">
+          {resultArea}
+
+          <button
+            type="button"
+            onClick={handleApplyApiResult}
+            disabled={!selectedChildId || !apiResult.trim() || sending}
+            title="回答欄の内容で一時メモを上書きします"
+            className="flex min-h-10 w-full items-center justify-center gap-2 rounded bg-indigo-600 p-2 text-white enabled:hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <ArrowDownIcon className="h-4 w-4" aria-hidden="true" />
+            一時メモに反映（上書き）
+          </button>
+        </div>
+      )}
       <div className="flex flex-wrap gap-2 mt-1 mb-1 items-center">
         <label
           htmlFor={textareaId}
@@ -480,7 +508,7 @@ export default function MemoInputBoxAPI({
         >
           {label}
         </label>
-        <button
+        {!onSendMemo && <button
           type="button"
           onClick={handleApplyApiResult}
           disabled={!selectedChildId || !apiResult.trim()}
@@ -495,8 +523,8 @@ export default function MemoInputBoxAPI({
         >
           <span>{aiName}の返却値を反映</span>
           <ArrowDownIcon className="h-4 w-4" aria-hidden="true" />
-        </button>
-        {onApplyToAiText && (
+        </button>}
+        {!onSendMemo && onApplyToAiText && (
           <button
             type="button"
             onClick={() => {
@@ -541,6 +569,7 @@ export default function MemoInputBoxAPI({
           style={{ minHeight }}
           value={value}
           disabled={!selectedChildId}
+          readOnly={Boolean(onSendMemo && sending)}
           onChange={handleChange}
           onFocus={handleFocus}
           onCompositionStart={handleCompositionStart}
@@ -551,7 +580,7 @@ export default function MemoInputBoxAPI({
 
       </div>
 
-      <div className="mt-2 flex gap-2 items-stretch">
+      <div className="mt-2 flex flex-wrap gap-2 items-stretch">
         <button
           type="button"
           onClick={toggleMemoVisibility}
@@ -568,19 +597,38 @@ export default function MemoInputBoxAPI({
           )}
         </button>
 
+      {onSendMemo && (
+          <button
+            type="button"
+            aria-busy={sending}
+            disabled={!selectedChildId || !value.trim() || sending || sendDisabled || isMemoHidden || isComposing}
+            onClick={() => onSendMemo(value)}
+            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full border border-emerald-600 bg-green-500 px-4 py-2 text-xs font-semibold text-white shadow-sm enabled:hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {sending && <span aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+            {sending ? "送信中…" : aiName === "Laravel API" ? (
+              <>
+                <Sparkles className="h-5 w-5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                <span>Geminiで文書校正</span>
+              </>
+            ) : `${aiName}実行（一時メモを送信）`}
+          </button>
+      )}
+
         <button
           type="button"
           onClick={() => handleSave()}
           disabled={!selectedChildId || isSaving}
           className="
-            flex-1 px-3 py-2
-            bg-blue-600 text-white rounded text-xs
+            flex-[2.3] flex items-center justify-center gap-2 px-3 py-2
+            bg-blue-600 text-white rounded text-xs font-semibold
             hover:bg-blue-700
             disabled:opacity-50
             disabled:cursor-not-allowed
           "
         >
-          このメモを保存
+          <Save className="h-5 w-5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+          <span>このメモを保存</span>
         </button>
 
         {(memoType === 1 || memoType === 2) && (
@@ -600,6 +648,8 @@ export default function MemoInputBoxAPI({
           />
         )}
       </div>
+
+
     </div>
   );
 }

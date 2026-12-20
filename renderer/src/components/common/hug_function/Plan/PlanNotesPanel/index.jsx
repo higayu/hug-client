@@ -1,8 +1,46 @@
 import React, { useEffect, useRef, useState, useId } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
+import groupPlanSections from "./groupPlanSections";
+import "./markdown.css";
 import PersonSupportPlan from "../PersonSupportPlan";
 import ProfessionalPlan from "../ProfessionalPlan";
 import { fetchPersonSupportPlan } from "../PersonSupportPlan/function";
 import { fetchProfessionalPlan } from "../ProfessionalPlan/fetchProfessionalPlan";
+
+// Repair the known individual-plan export: its header omits the five-domain column.
+function normalizePlanMarkdown(value) {
+  const lines = String(value).split(/\r?\n/);
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (!lines[i].includes("項目（本人のニーズ等）") ||
+        !lines[i].includes("5領域との関連性等") ||
+        !lines[i].includes("達成時期")) continue;
+    const cells = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
+    const header = cells(lines[i]);
+    if (header.length !== 4 || cells(lines[i + 1]).length !== 4) continue;
+    const rows = [];
+    for (let j = i + 2; j < lines.length && lines[j].trim().startsWith("|"); j++) rows.push(j);
+    if (!rows.some((j) => cells(lines[j]).length === 5)) continue;
+    let previous = "";
+    if (!rows.every((j) => {
+      const row = cells(lines[j]);
+      if (row.length === 5) { previous = row[0]; return true; }
+      return row.length === 4 && previous === "本人支援";
+    })) continue;
+    header.splice(3, 0, "5領域との関連性");
+    const format = (items) => `| ${items.join(" | ")} |`;
+    lines[i] = format(header);
+    lines[i + 1] = format(header.map(() => "---"));
+    for (const j of rows) {
+      const row = cells(lines[j]);
+      if (row.length === 4) row.unshift("本人支援");
+      lines[j] = format(row);
+    }
+  }
+  return lines.join("\n");
+}
 
 // React StrictMode の effect 再実行や同一児童の複数パネル表示での重複取得を防ぐ。
 const pendingAutoFetches = new Map();
@@ -99,8 +137,22 @@ export default function PlanNotesPanel({
         className={`grid transition-[grid-template-rows] duration-200 ease-in-out motion-reduce:transition-none ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="max-h-64 overflow-y-auto rounded bg-gray-700 p-2 text-xs text-white whitespace-pre-wrap">
-            {notes || emptyText}
+          <div className="plan-notes-markdown max-h-96 overflow-auto rounded bg-gray-700 p-3 text-xs text-white">
+            {notes ? (
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                rehypePlugins={[rehypeRaw, rehypeSanitize, groupPlanSections]}
+                components={{
+                  table: ({ node, ...props }) => (
+                    <div className="plan-notes-table-scroll">
+                      <table {...props} />
+                    </div>
+                  ),
+                }}
+              >
+                {individual ? normalizePlanMarkdown(notes) : String(notes)}
+              </ReactMarkdown>
+            ) : emptyText}
           </div>
         </div>
       </div>

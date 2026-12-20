@@ -93,6 +93,7 @@ export default function PersonalRecordPromptBox({
             rounded px-1 py-0.5
             font-semibold
             transition-colors
+            bg-gray-100
             hover:bg-gray-200
           "
         >
@@ -117,7 +118,7 @@ export default function PersonalRecordPromptBox({
           <span
             className="rounded-full text-sm font-semibold bg-white px-1"
           >
-            個人記録用プロンプト
+            個人記録用プロンプト（計画を使った文章生成）
           </span>
         </button>
 

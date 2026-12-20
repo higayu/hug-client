@@ -1,0 +1,53 @@
+/* Scoped styles for rendered plan Markdown. */
+.plan-notes-markdown { line-height: 1.75; overflow-wrap: anywhere; }
+.plan-notes-markdown h1 { font-size: 1.25rem; font-weight: 700; margin: 0 0 .8rem; padding-bottom: .5rem; border-bottom: 1px solid #94a3b8; }
+.plan-notes-markdown h2 { font-size: 1rem; font-weight: 700; color: #bae6fd; margin: 1rem 0 .45rem; padding: .3rem .5rem; background: #374151; border-left: 3px solid #7dd3fc; }
+.plan-notes-markdown h3 { font-size: .875rem; font-weight: 700; margin: .75rem 0 .35rem; }
+.plan-notes-markdown p { margin: .4rem 0; white-space: pre-line; }
+.plan-notes-markdown ul, .plan-notes-markdown ol { padding-left: 1.5rem; margin: .4rem 0; }
+.plan-notes-markdown ul { list-style: disc; }
+.plan-notes-markdown ol { list-style: decimal; }
+.plan-notes-markdown .plan-notes-table-scroll { overflow-x: auto; margin: .6rem 0; }
+.plan-notes-markdown table { border-collapse: collapse; width: 100%; min-width: 640px; }
+.plan-notes-markdown th, .plan-notes-markdown td { border: 1px solid #64748b; padding: .5rem; text-align: left; vertical-align: top; }
+.plan-notes-markdown th { background: #1f2937; font-weight: 700; }
+.plan-notes-markdown tbody tr:nth-child(even) { background: #334155; }
+.plan-notes-markdown a { color: #bae6fd; text-decoration: underline; }
+.plan-notes-markdown pre { overflow-x: auto; white-space: pre; }
+
+/* Grouped plan items. The existing dark theme and table scrolling are retained. */
+.plan-notes-markdown .plan-notes-block {
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid #94a3b8;
+  border-radius: .5rem;
+  background: #1f2937;
+  padding: .75rem;
+  margin: 0 0 .75rem;
+}
+.plan-notes-markdown .plan-notes-block .plan-notes-block {
+  background: #334155;
+  border-color: #64748b;
+  margin: .65rem 0 0;
+  padding: .6rem;
+}
+.plan-notes-markdown > .plan-notes-block:last-child {
+  margin-bottom: 0;
+}
+.plan-notes-markdown .plan-notes-block > :is(h1, h2, h3, h4, h5, h6, .plan-notes-block-label) {
+  margin: 0 0 .65rem;
+  padding: .4rem .55rem;
+  border: 0;
+  border-bottom: 1px solid #64748b;
+  border-left: 3px solid #7dd3fc;
+  background: #374151;
+  border-radius: .25rem .25rem 0 0;
+  color: #e0f2fe;
+  font-weight: 700;
+}
+.plan-notes-markdown .plan-notes-block > :last-child {
+  margin-bottom: 0;
+}
+.plan-notes-markdown .plan-notes-block .plan-notes-table-scroll {
+  max-width: 100%;
+}
