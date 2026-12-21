@@ -7,6 +7,7 @@ import { laravelApi } from '@/hooks/useDataBase/sql/laravelApi'
 import { selectSpaceChildId } from '@/store/workSpaceSelectors.js'
 
 import ChildKadaiTable from './ChildKadaiTable'
+import TypingLand from './TypingLand'
 import CreateKadai from './ChildKadaiTable/TableRow/CreateKadai'
 import EditKadai from './ChildKadaiTable/TableRow/EditKadai'
 import ScoreChartPage from './ChildKadaiTable/TableRow/graph/ScoreChartPage'
@@ -30,6 +31,7 @@ function ChildKadai({ spaceId, selectedChildId: childId }) {
   const [categoryId, setCategoryId] = useState('')
   const [recordTypeId, setRecordTypeId] = useState('')
 
+  const [view, setView] = useState("kadai")
   const [mode, setMode] = useState('type')
   const [date, setDate] = useState(() => {
     const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
@@ -168,31 +170,44 @@ function ChildKadai({ spaceId, selectedChildId: childId }) {
   }
 
   return (
-    <ChildKadaiTable
-      spaceId={spaceId}
-      selectedChildId={selectedChildId}
-      childRecords={records}
-      recordsLoading={loading}
-      recordTypesLoading={recordTypesLoading}
-      recordTypesError={recordTypesError}
-      recordsError={error}
-      categoryId={categoryId}
-      onCategoryChange={(value) => { setCategoryId(value); setRecordTypeId(''); setRecords([]); setError('') }}
-      recordTypeId={recordTypeId}
-      onRecordTypeChange={(value) => {
-        setRecordTypeId(value)
-        setRecords([])
-        setError('')
-      }}
-      mode={mode}
-      onModeChange={setMode}
-      date={date}
-      onDateChange={setDate}
-      onCreate={() => setCreating(true)}
-      onEdit={setEditTarget}
-      onDelete={handleDelete}
-      onShowGraph={setGraphTarget}
-    />
+    <div>
+      <nav aria-label="児童課題の表示切替" className="flex gap-2 border-b px-4 py-2">
+        {[["kadai", "課題記録"], ["typing", "タイピングランド"]].map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={view === value}
+            className={`rounded px-4 py-2 text-sm font-medium ${view === value ? "bg-blue-600 text-white" : "text-slate-700 hover:bg-slate-100"}`}
+            onClick={() => setView(value)}>{label}</button>
+        ))}
+      </nav>
+      {view === "typing" ? (
+        <TypingLand key={`${FACILITY_ID}:${selectedChildId}`} facilityId={FACILITY_ID} selectedChildId={selectedChildId} />
+      ) : (
+        <ChildKadaiTable
+          spaceId={spaceId}
+          selectedChildId={selectedChildId}
+          childRecords={records}
+          recordsLoading={loading}
+          recordTypesLoading={recordTypesLoading}
+          recordTypesError={recordTypesError}
+          recordsError={error}
+          categoryId={categoryId}
+          onCategoryChange={(value) => { setCategoryId(value); setRecordTypeId(''); setRecords([]); setError('') }}
+          recordTypeId={recordTypeId}
+          onRecordTypeChange={(value) => {
+            setRecordTypeId(value)
+            setRecords([])
+            setError('')
+          }}
+          mode={mode}
+          onModeChange={setMode}
+          date={date}
+          onDateChange={setDate}
+          onCreate={() => setCreating(true)}
+          onEdit={setEditTarget}
+          onDelete={handleDelete}
+          onShowGraph={setGraphTarget}
+        />
+      )}
+    </div>
   )
 }
 

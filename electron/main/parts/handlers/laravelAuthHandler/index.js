@@ -6,6 +6,7 @@ const tempNotes = require("./tempNotes");
 const procedures = require("./procedures");
 const managers2 = require("./managers2");
 const children = require("./children");
+const typingLand = require("./typingLand");
 const aiChat = require("./aiChat");
 const aiRecordEditer = require("./aiRecordEditer");
 const healthAnalysis = require("./healthAnalysis");
@@ -41,6 +42,7 @@ const IPC_CHANNELS = [
   "laravel-fetch-role-tables",
   "laravel:record-types:list",
   "laravel:record-type-categories:list",
+  "laravel:typing-land:records",
 
   // ============================================================
   // 一時メモ
@@ -268,6 +270,7 @@ function registerLaravelAuthHandlers(
     };
   });
 
+  ipcMain.handle("laravel:typing-land:records", typingLand.getRecordsHandler);
   ipcMain.handle("laravel:record-type-categories:list", recordTypeCategories.getAllHandler);
   // 施設指定の課題タイプ一覧を個別取得
   ipcMain.handle(

@@ -262,6 +262,7 @@ var require_electronApi = __commonJS({
           "laravel:procedure:get-service-record-monthly",
           data
         ),
+        laravel_typingLand_getRecords: (data) => ipcRenderer2.invoke("laravel:typing-land:records", data),
         laravel_procedure_getChildKadaiGraph: (data) => ipcRenderer2.invoke(
           "laravel:procedure:get-child-kadai-graph",
           data

@@ -316,6 +316,9 @@ function createElectronApi(ipcRenderer, isDebugMode) {
         data,
       ),
 
+    laravel_typingLand_getRecords: (data) =>
+      ipcRenderer.invoke("laravel:typing-land:records", data),
+
     laravel_procedure_getChildKadaiGraph: (data) =>
       ipcRenderer.invoke(
         "laravel:procedure:get-child-kadai-graph",
