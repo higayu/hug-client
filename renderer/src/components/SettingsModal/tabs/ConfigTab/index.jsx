@@ -204,7 +204,8 @@ function ConfigTab() {
         <label htmlFor="config-lock-passcode" className="mr-3">パスコード:</label>
         <PassWordInput id="config-lock-passcode" visibilityLabel="パスコード" name="APP_LOCK_PASSCODE"
           autoComplete="new-password" value={form.APP_LOCK_PASSCODE} onChange={handleInputChange}
-          className="rounded border border-gray-300 px-3 py-2" />
+          disabled={!form.APP_LOCK_ENABLED}
+          className="rounded border border-gray-300 px-3 py-2 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-200 disabled:text-gray-500" />
         <p className="mt-2 text-sm text-gray-600">保存後、次回のアプリ起動から適用されます。</p>
       </div>
 

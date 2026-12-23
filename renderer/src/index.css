@@ -36,6 +36,15 @@ input[type="time"] {
   caret-color: #000000;
 }
 
+/* === 無効化された入力フィールド === */
+input:disabled {
+  background-color: #e5e7eb !important;
+  color: #6b7280 !important;
+  -webkit-text-fill-color: #6b7280 !important;
+  caret-color: transparent;
+  cursor: not-allowed;
+}
+
 body {
   margin: 0;
   display: flex;

@@ -17,7 +17,6 @@ const initialForm = {
   name: '',
   work_style: '',
   notes: '',
-  is_delete: 0,
   display_order: '',
   entered_at: '',
   leaving_at: '',
@@ -72,7 +71,7 @@ export default function StaffTab({
   title = '職員情報',
 }) {
   const auth = useSelector(selectLaravelAuth)
-  const { canManageCurrentCompanyStaff, canManageStaff, staffId: authenticatedStaffId } = useSettingsRoleAccess()
+  const { canManageStaff, staffId: authenticatedStaffId } = useSettingsRoleAccess()
 
   const {
     STAFF_ID,
@@ -194,11 +193,6 @@ export default function StaffTab({
 
       notes:
         currentStaff.notes ?? '',
-
-      is_delete:
-        Number(
-          currentStaff.is_delete ?? 0,
-        ),
 
       display_order:
         currentStaff.display_order ?? '',
@@ -404,12 +398,6 @@ export default function StaffTab({
               : 0
             : null,
 
-        ...(canManageCurrentCompanyStaff
-          ? {
-              is_delete:
-                Number(form.is_delete) === 1 ? 1 : 0,
-            }
-          : {}),
       }
 
       if (!canEditTarget) {
@@ -548,7 +536,7 @@ export default function StaffTab({
           <input
             type="text"
             value={form.id}
-            readOnly
+            disabled
             className="w-full rounded-md border border-gray-300 bg-gray-100 px-3 py-2"
           />
         </div>
@@ -563,6 +551,7 @@ export default function StaffTab({
             type="text"
             name="name"
             value={form.name}
+            disabled
             onChange={
               handleChange
             }
@@ -583,6 +572,7 @@ export default function StaffTab({
             value={
               form.work_style
             }
+            disabled
             onChange={
               handleChange
             }
@@ -603,6 +593,7 @@ export default function StaffTab({
             value={
               form.display_order
             }
+            disabled
             onChange={
               handleChange
             }
@@ -622,6 +613,7 @@ export default function StaffTab({
             value={
               form.entered_at
             }
+            disabled
             onChange={
               handleChange
             }
@@ -641,6 +633,7 @@ export default function StaffTab({
             value={
               form.leaving_at
             }
+            disabled
             onChange={
               handleChange
             }
@@ -669,24 +662,6 @@ export default function StaffTab({
           </label>
         </div>
       </div>
-
-      {/* 権限・削除状態 */}
-      {canManageCurrentCompanyStaff && (
-        <div className="mt-5 flex flex-wrap items-end gap-6">
-
-          <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
-            <input
-              type="checkbox"
-              name="is_delete"
-              checked={Number(form.is_delete) === 1}
-              onChange={handleChange}
-              className="h-4 w-4"
-            />
-
-            利用停止
-          </label>
-        </div>
-      )}
 
       {/* メモ */}
       <div className="mt-5">

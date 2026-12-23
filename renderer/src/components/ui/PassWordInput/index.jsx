@@ -15,13 +15,13 @@ const PassWordInput = forwardRef(function PassWordInput({
   const inputClassName = className.trim() || 'bg-white text-black'
 
   return (
-    <div className={`relative inline-flex min-w-0 items-center ${containerClassName}`}>
+    <div className={`relative inline-flex min-w-0 items-center rounded ${disabled ? 'bg-gray-200' : ''} ${containerClassName}`}>
       <input
         {...props}
         ref={ref}
         type={visible ? 'text' : 'password'}
         disabled={disabled}
-        className={`w-full ${inputClassName} pr-10`}
+        className={`w-full ${inputClassName} pr-10 ${disabled ? '!border-gray-300 !bg-gray-200 !text-gray-500 cursor-not-allowed' : ''}`}
       />
 
       <button
@@ -31,7 +31,7 @@ const PassWordInput = forwardRef(function PassWordInput({
         aria-label={`${visibilityLabel}を${visible ? '隠す' : '表示'}`}
         title={`${visibilityLabel}を${visible ? '隠す' : '表示'}`}
         onClick={() => setVisible((previous) => !previous)}
-        className="absolute right-2 rounded border-none bg-transparent p-1 text-gray-600 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50"
+        className={`absolute right-2 rounded border-none bg-transparent p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 ${disabled ? 'cursor-not-allowed text-gray-400' : 'text-gray-600 hover:bg-gray-100'}`}
       >
         <Icon className="h-5 w-5" aria-hidden="true" />
       </button>
