@@ -30,7 +30,7 @@ import {
 
 import { useAppState } from '@/AppStateContext'
 import { useSelector } from 'react-redux'
-import { selectIsCompanyAutomationEnabled } from '@/store/slices/authSlice'
+import { selectIsCompanyAutomationEnabled, selectAutomationProfile } from '@/store/slices/authSlice'
 import { ModalPortal } from '@/components/modals/ModalPortal'
 import { useSettingsRoleAccess } from './useSettingsRoleAccess'
 
@@ -107,6 +107,7 @@ export default function SettingsModal({
 }) {
   const [activeTab, setActiveTab] = useState(DEFAULT_TAB_ID)
   const isCompanyAutomationEnabled = useSelector(selectIsCompanyAutomationEnabled)
+  const automationProfile = useSelector(selectAutomationProfile)
 
   // Laravel側の会社別権限を参照
   const {
@@ -261,7 +262,7 @@ export default function SettingsModal({
                   isCompanyAutomationEnabled ? 'bg-green-700' : 'bg-red-700'
                 }`}
               >
-                モード：{isCompanyAutomationEnabled ? 'G' : 'F'}
+                モード：{automationProfile?.display_code || '-'}
               </span>
 
               {DEBUG_FLG && (

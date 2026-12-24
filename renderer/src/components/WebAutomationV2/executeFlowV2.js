@@ -76,6 +76,8 @@ function createFlowApiError(response, label) {
   const raw = response?.error ?? response?.message ?? response;
   const body = raw?.response?.data ?? raw?.data ?? response?.data;
   error.httpStatus = Number(raw?.response?.status ?? raw?.status ?? response?.status ?? response?.statusCode);
+  error.permissionDenied = error.httpStatus === 403;
+  if (error.permissionDenied) error.message = 'このScriptの使用権限がありません。';
   error.draftMissing = error.httpStatus === 409 &&
     [raw, raw?.message, body?.message, response?.message].some(
       value => typeof value === "string" && /^下書きリビジョンがありません[。.]?$/.test(value.trim())
@@ -90,7 +92,7 @@ async function requestFlowBundle(api, method, params, label) {
   } catch (error) {
     throw createFlowApiError(error, label);
   }
-  if (!response || response.ok === false || response.success === false) {
+  if (!response || response.ok === false || response.success === false || Number(response.status ?? response.statusCode) >= 400) {
     const error = createFlowApiError(response, label);
     const message = error.message;
     console.error("[WebAutomationV2] Flow取得失敗", {

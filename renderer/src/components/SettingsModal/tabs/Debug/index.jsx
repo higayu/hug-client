@@ -38,6 +38,9 @@ export default function DebugTab() {
   const fields = [
     ['staff_id', authenticatedStaffId],
     ['company_id', auth.user?.company_id ?? null],
+    ['automation_profile_id', auth.user?.automation_profile?.id],
+    ['automation_profile_name', auth.user?.automation_profile?.name],
+    ['automation_profile_display_code', auth.user?.automation_profile?.display_code],
     ['is_automation_enabled', auth.user?.is_automation_enabled],
     ['isCompanyAutomationEnabled', isCompanyAutomationEnabled],
     ['authenticated', auth.authenticated],

@@ -47,6 +47,7 @@ const normalizeAuthUser = (user) => {
   return {
     ...rest,
     company_id: user.company_id ?? null,
+    automation_profile: user.automation_profile && typeof user.automation_profile === 'object' ? user.automation_profile : null,
     is_automation_enabled: user.is_automation_enabled === true,
     role_code: typeof user.role_code === "string" ? user.role_code : null,
   };
@@ -131,3 +132,6 @@ export const selectIsGlobalAdmin = (state) =>
 export const selectIsCompanyAutomationEnabled = (state) =>
   selectIsLaravelAuthenticated(state) &&
   state.auth?.user?.is_automation_enabled === true;
+
+export const selectAutomationProfile = (state) =>
+  selectIsLaravelAuthenticated(state) ? state.auth?.user?.automation_profile ?? null : null;
