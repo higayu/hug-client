@@ -33,6 +33,17 @@ async function getRecordsHandler(_event, payload = {}) {
         !Array.isArray(data.rows)) {
       throw new Error("タイピングランドAPIの応答形式が正しくありません。");
     }
+    const active = data.state !== "unlinked";
+    if (active ? (data.account_status !== "active" ||
+        !Number.isSafeInteger(data.typing_user_id) || data.typing_user_id < 1 ||
+        data.typing_user_id > 4294967295 || !data.summary ||
+        (data.state === "saved" && (!Number.isSafeInteger(data.summary.revision) || data.summary.revision < 1 ||
+          !["current_facility", "other_facility"].includes(data.summary.save_origin))) ||
+        (data.state === "unsaved" && (data.summary.revision !== null || data.summary.save_origin !== null || data.rows.length !== 0))) :
+        (!["unregistered", "admin_required"].includes(data.account_status) ||
+          data.typing_user_id !== null || data.summary !== null || data.rows.length !== 0)) {
+      throw new Error("使用アカウント情報が不正です。複数所属対応APIへの更新を確認してください。");
+    }
     return { success: true, data };
   } catch (error) {
     return formatError(error, fallback);

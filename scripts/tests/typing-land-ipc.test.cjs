@@ -26,7 +26,7 @@ function mockHandler(response) {
 }
 const payload = { facility_id: '10', children_id: 101, section: 'learning', page: 2 };
 const response = { success: true, data: {
-  facility_id: 10, children_id: 101, section: 'learning', current_page: 2, state: 'saved', rows: [],
+  facility_id: 10, children_id: 101, section: 'learning', current_page: 2, state: 'saved', account_status: 'active', typing_user_id: 40, summary: { revision: 3, save_origin: 'other_facility' }, rows: [],
 } };
 
 test('IPC uses only staff-authenticated fixed GET route and sanitized scope', async () => {
@@ -57,4 +57,23 @@ test('API authorization error is preserved', async () => {
   const result = await handler(null, payload);
   assert.equal(result.success, false);
   assert.equal(result.message, 'Forbidden');
+});
+
+test('rejects obsolete response or inactive account masquerading as active', async () => {
+  for (const data of [
+    { ...response.data, typing_user_id: null },
+    { ...response.data, account_status: 'admin_required' },
+    { ...response.data, summary: {revision: 3, save_origin: null} },
+    { ...response.data, account_status: undefined },
+  ]) {
+    const {handler} = mockHandler({success: true, data});
+    assert.equal((await handler(null, payload)).success, false);
+  }
+});
+test('unregistered and admin_required retain no account data', async () => {
+  for (const account_status of ['unregistered','admin_required']) {
+    const data = {...response.data, state:'unlinked', account_status, typing_user_id:null, summary:null};
+    const {handler} = mockHandler({success:true,data});
+    assert.equal((await handler(null,payload)).success,true);
+  }
 });

@@ -9,7 +9,7 @@ rows[21] = {stage_index: 21, stage_status: 2, crown: false}
 rows[28] = {stage_index: 28, stage_status: -1, crown: false}
 rows[111] = {stage_index: 111, stage_status: 3, crown: 1}
 function page(n, overrides = {}) {
-  return {facility_id: 1, children_id: 2, state: 'saved', section: 'stages',
+  return {facility_id: 1, children_id: 2, state: 'saved', account_status: 'active', typing_user_id: 40, section: 'stages',
     summary: {revision: 4, updated_at: '2026-12-21T00:00:00Z'},
     total: 120, current_page: n, per_page: 50, last_page: 3,
     rows: rows.slice((n-1)*50, n*50), ...overrides}
@@ -44,7 +44,7 @@ test('all API pages including Japanese stages are fetched', async () => {
 test('mixed revision, scope, missing row, duplicate ID rejected', async () => {
   for (const overrides of [
     {summary: {revision: 5, updated_at: '2026-12-21T00:00:00Z'}},
-    {facility_id: 99}, {children_id: 99},
+    {facility_id: 99}, {children_id: 99}, {typing_user_id: 41}, {account_status:'admin_required'},
     {rows: rows.slice(50,99)}, {rows: rows.slice(49,99)},
   ]) {
     await assert.rejects(loadStagePages(page(1), async n => page(n, overrides)))

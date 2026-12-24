@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useSelector } from "react-redux";
 import { useAppState } from "@/AppStateContext";
-import { selectServiceRecord } from "@/store/slices/databaseSlice.js";
-import { selectPersonalRecordNote } from "./selectPersonalRecordNote";
+import { selectServiceRecord, selectStaffs } from "@/store/slices/databaseSlice.js";
+import { selectPersonalRecordNote, servedDateToDateStr } from "./selectPersonalRecordNote";
 import CopyButton from "@/components/ui/CopyButton";
 
 /**
@@ -13,6 +13,7 @@ import CopyButton from "@/components/ui/CopyButton";
 export default function ListBox_Text({ childId, monthStr = "", onMonthChange }) {
   const { CURRENT_YMD } = useAppState();
   const serviceRecords = useSelector(selectServiceRecord);
+  const staffs = useSelector(selectStaffs);
   
   // 選択された日付（YYYY-MM-DD）
   const [selectedDate, setSelectedDate] = useState("");
@@ -155,6 +156,22 @@ export default function ListBox_Text({ childId, monthStr = "", onMonthChange }) 
     return note && note.trim().length > 0;
   };
 
+  const selectedRecord = childId && selectedDate && Array.isArray(serviceRecords)
+    ? serviceRecords.find((record) =>
+        String(record.children_id) === String(childId) &&
+        Number(record.item_id) === 1 &&
+        Number(record.is_deleted) === 0 &&
+        servedDateToDateStr(record.served_date) === selectedDate
+      )
+    : undefined;
+  const recordedStaffId = Number(selectedRecord?.recorded_staff_id);
+  const recordedStaff = recordedStaffId > 0
+    ? staffs.find((staff) => Number(staff.id) === recordedStaffId)
+    : undefined;
+  const recordedStaffName = recordedStaffId > 0
+    ? recordedStaff?.name || `不明（ID: ${recordedStaffId}）`
+    : "未設定";
+
   return (
     <div className="space-y-3 px-1 py-2 bg-slate-100 rounded-lg">
       {/* 閲覧対象月 */}
@@ -222,6 +239,13 @@ export default function ListBox_Text({ childId, monthStr = "", onMonthChange }) 
           </div>
         )}
       </div>
+
+      {selectedRecord && (
+        <div className="flex flex-wrap items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 text-sm">
+          <span className="text-gray-500">登録スタッフ：</span>
+          <span className="font-bold text-gray-800">{recordedStaffName}</span>
+        </div>
+      )}
 
       {/* テキストエリア - 選択された日付の内容を表示 */}
       <div>

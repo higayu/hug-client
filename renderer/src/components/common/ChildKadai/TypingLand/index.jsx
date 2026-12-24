@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { RefreshCw, Keyboard, AlertCircle, Crown, Lock } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { groupStages, loadStagePages, stageName } from './stageProgress.mjs'
@@ -169,6 +169,7 @@ function TypingLandRecords({ selectedChildId, facilityId }) {
   const [section, setSection] = useState('learning')
   const [page, setPage] = useState(1)
   const [refresh, setRefresh] = useState(0)
+  const lastAccount = useRef(null)
   const [request, setRequest] = useState({ key: '', data: null, error: '' })
   const requestKey = `${facilityId}:${selectedChildId}:${section}:${page}:${refresh}`
   const facility = Number(facilityId)
@@ -187,7 +188,7 @@ function TypingLandRecords({ selectedChildId, facilityId }) {
           const result = await api({ facility_id: facility, children_id: child, section, page: requestedPage })
           if (result?.success !== true) throw new Error(result?.message || '記録を取得できませんでした。')
           const data = result.data
-          if (Number(data?.facility_id) !== facility || Number(data?.children_id) !== child ||
+          if (!['active', 'admin_required', 'unregistered'].includes(data?.account_status) || Number(data?.facility_id) !== facility || Number(data?.children_id) !== child ||
             data.section !== section || data.current_page !== requestedPage || !Array.isArray(data.rows)) {
             throw new Error('記録の応答が正しくありません。')
           }
@@ -195,7 +196,16 @@ function TypingLandRecords({ selectedChildId, facilityId }) {
         }
         const first = await getPage(section === 'stages' ? 1 : page)
         const data = section === 'stages' ? await loadStagePages(first, getPage) : first
-        if (active) setRequest({ key: requestKey, data, error: '' })
+        if (!active) return
+        // The selected account may change between learning pages without a revision change.
+        if (section === 'learning' && page > 1 &&
+            (lastAccount.current !== data.typing_user_id || page > data.last_page)) {
+          lastAccount.current = data.typing_user_id
+          setPage(1)
+          return
+        }
+        lastAccount.current = data.typing_user_id
+        setRequest({ key: requestKey, data, error: '' })
       } catch (err) {
         if (active) setRequest({ key: requestKey, data: null, error: err?.message || '記録を取得できませんでした。' })
       }
@@ -223,19 +233,28 @@ function TypingLandRecords({ selectedChildId, facilityId }) {
       {current?.error && <div role="alert" className="flex items-start gap-2 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700"><AlertCircle size={18} className="shrink-0" />{current.error}</div>}
       {data?.state === 'unlinked' && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          この児童に紐付けられた有効なタイピングランド利用者がありません。
-          <div className="mt-1">管理者がFilamentまたはTypingLand Managerで児童との紐付けを行ってください。</div>
+          {data.account_status === 'admin_required'
+            ? 'この施設では使用できるアカウントが設定されていません。'
+            : 'この児童にはタイピングランドアカウントが登録されていません。'}
+          <div className="mt-1">{data.account_status === 'admin_required'
+            ? '管理者がFilamentで使用アカウントと所属施設を確認してください。旧アカウントの学習記録は保持されます。'
+            : '管理者に児童との紐付けを依頼してください。'}</div>
         </div>
       )}
       {data?.summary && (
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h3 className="font-semibold">{display(data.summary.player_name ?? data.summary.user_name)}</h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-semibold">{display(data.summary.player_name ?? data.summary.user_name)}</h3>
+                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">使用中</span>
+              </div>
+              <p className="mt-1 text-xs text-slate-600">TypingLand利用者ID：{data.typing_user_id}（全所属施設共通）</p>
               {data.summary.nickname && <p className="text-xs text-slate-600">ニックネーム：{display(data.summary.nickname)}</p>}
             </div>
             <div className="text-xs leading-relaxed text-slate-600">
               <div>最終保存：{savedAt(data.summary.updated_at)} (JST)</div>
+              <div>保存元：{data.summary.save_origin === 'other_facility' ? '他の所属施設' : data.summary.save_origin === 'current_facility' ? 'この施設' : '—'}</div>
               <div>PC：{display(data.summary.pc_name)}　更新番号：{display(data.summary.revision)}</div>
             </div>
           </div>

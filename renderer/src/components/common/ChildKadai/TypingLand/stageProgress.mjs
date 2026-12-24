@@ -48,21 +48,23 @@ export function groupStages(rows) {
 export async function loadStagePages(first, getPage) {
   if (first.state !== 'saved') return first
   const { total, per_page: perPage, last_page: lastPage } = first
+  const account = first.typing_user_id
   const revision = first.summary?.revision
   const updated = first.summary?.updated_at
   if (!Number.isSafeInteger(total) || total < 0 || total > 1000 ||
       !Number.isSafeInteger(perPage) || perPage < 1 || perPage > 100 ||
       lastPage !== Math.max(1, Math.ceil(total / perPage)) || first.current_page !== 1 ||
-      revision == null) throw new Error('ステージの件数・更新番号が正しくありません。')
+      !Number.isSafeInteger(account) || account < 1 || revision == null) throw new Error('ステージの件数・更新番号が正しくありません。')
   const rows = []
   for (let page = 1; page <= lastPage; page++) {
     const part = page === 1 ? first : await getPage(page)
     if (part.state !== 'saved' || part.facility_id !== first.facility_id ||
         part.children_id !== first.children_id || part.section !== 'stages' ||
+        part.account_status !== 'active' || part.typing_user_id !== account ||
         part.current_page !== page || part.summary?.revision !== revision ||
         part.summary?.updated_at !== updated || part.total !== total ||
         part.per_page !== perPage || part.last_page !== lastPage) {
-      throw new Error('取得中にステージデータが更新されました。最新情報を取得し直してください。')
+      throw new Error('取得中に使用アカウントまたはステージデータが更新されました。最新情報を取得し直してください。')
     }
     if (!Array.isArray(part.rows) || part.rows.length !== Math.min(perPage, total - rows.length)) {
       throw new Error('ステージデータの件数が一致しません。')
