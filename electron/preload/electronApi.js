@@ -284,6 +284,9 @@ function createElectronApi(ipcRenderer, isDebugMode) {
     laravel_staff_update: (data) =>
       ipcRenderer.invoke("laravel:procedure:update-staff", data),
 
+    laravel_admin_update_staff_login: (data = {}) =>
+      ipcRenderer.invoke("laravel:admin:staff-login:update", data),
+
     laravel_procedure_upsertServiceRecord: (data) =>
       ipcRenderer.invoke(
         "laravel:procedure:upsert-service-record",
@@ -316,6 +319,7 @@ function createElectronApi(ipcRenderer, isDebugMode) {
         data,
       ),
 
+    laravel_typingLand_manage: (data) => ipcRenderer.invoke("laravel:typing-land:manage", data),
     laravel_typingLand_getRecords: (data) =>
       ipcRenderer.invoke("laravel:typing-land:records", data),
 

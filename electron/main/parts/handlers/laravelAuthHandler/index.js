@@ -43,6 +43,7 @@ const IPC_CHANNELS = [
   "laravel:record-types:list",
   "laravel:record-type-categories:list",
   "laravel:typing-land:records",
+  "laravel:typing-land:manage",
 
   // ============================================================
   // 一時メモ
@@ -271,6 +272,7 @@ function registerLaravelAuthHandlers(
   });
 
   ipcMain.handle("laravel:typing-land:records", typingLand.getRecordsHandler);
+  ipcMain.handle("laravel:typing-land:manage", typingLand.manageHandler);
   ipcMain.handle("laravel:record-type-categories:list", recordTypeCategories.getAllHandler);
   // 施設指定の課題タイプ一覧を個別取得
   ipcMain.handle(

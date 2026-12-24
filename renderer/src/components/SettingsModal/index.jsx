@@ -13,6 +13,7 @@ import './index.css'
 
 import { useSettingsModal } from './useSettingsModal'
 import OfflineTab from './tabs/OfflineTab'
+import TypingLandTab from './tabs/TypingLandTab'
 
 import {
   BasicSettingsTab,
@@ -37,6 +38,7 @@ const DEFAULT_TAB_ID = 'basic'
 
 // ベースとなるタブ（常に表示）
 const BASE_TABS = [
+  { id: 'typing-land', label: 'TypingLand', component: TypingLandTab },
   {
     id: 'offline',
     label: 'サーバ停止中の機能',

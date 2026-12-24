@@ -240,6 +240,7 @@ var require_electronApi = __commonJS({
         ),
         laravel_procedure_syncHugStaffs: (data) => ipcRenderer2.invoke("laravel:procedure:sync-hug-staffs", data),
         laravel_staff_update: (data) => ipcRenderer2.invoke("laravel:procedure:update-staff", data),
+        laravel_admin_update_staff_login: (data = {}) => ipcRenderer2.invoke("laravel:admin:staff-login:update", data),
         laravel_procedure_upsertServiceRecord: (data) => ipcRenderer2.invoke(
           "laravel:procedure:upsert-service-record",
           normalizeServiceRecord(data)
@@ -262,6 +263,7 @@ var require_electronApi = __commonJS({
           "laravel:procedure:get-service-record-monthly",
           data
         ),
+        laravel_typingLand_manage: (data) => ipcRenderer2.invoke("laravel:typing-land:manage", data),
         laravel_typingLand_getRecords: (data) => ipcRenderer2.invoke("laravel:typing-land:records", data),
         laravel_procedure_getChildKadaiGraph: (data) => ipcRenderer2.invoke(
           "laravel:procedure:get-child-kadai-graph",
