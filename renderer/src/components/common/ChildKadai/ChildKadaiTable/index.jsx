@@ -46,7 +46,7 @@ function ChildKadaiTable({
   onCategoryChange,
   recordTypeId,
   onRecordTypeChange,
-  mode = "type",
+  mode = "date",
   onModeChange,
   date,
   onDateChange,

@@ -41,7 +41,7 @@ const syncFormValue = (elementId, value) => {
  *
  * @returns {Promise<boolean>} 成功なら true
  */
-export async function loadAllReload() {
+export async function loadAllReload({ reloadDatabase = true } = {}) {
   try {
     void 0
 
@@ -148,7 +148,7 @@ export async function loadAllReload() {
     // 8) DB種別変更イベントを発火
     // useDataBase 側で再取得するため
     // =============================================================
-    window.dispatchEvent(
+    if (reloadDatabase) window.dispatchEvent(
       new CustomEvent('database-type-changed', {
         detail: {
           databaseType,

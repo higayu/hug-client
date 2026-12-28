@@ -10,7 +10,7 @@ export function useAppInitialization() {
 
     const reload = async () => {
       try {
-        await loadAllReload();
+        await loadAllReload({ reloadDatabase: false });
       } catch (error) {
         console.error("[useAppInitialization] Settings reload failed:", error);
       }

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>カゴヤのセキュリティとWAF運用｜HUG保存エラーの調査資料</title>
+<style>
+:root{--paper:#fff;--bg:#eef2f5;--ink:#172b3b;--muted:#526776;--line:#d5dfe5;--green:#07694e;--green-bg:#e8f5ef;--navy:#123b50;--blue:#145b80;--amber:#855209;--amber-bg:#fff6e1;--red:#9e3c31;--red-bg:#fff2ef;--radius:13px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:15px;line-height:1.8;overflow-wrap:anywhere}a{color:var(--blue);text-underline-offset:3px}a:focus-visible{outline:3px solid #e6a12f;outline-offset:4px}header{background:var(--navy);color:#fff;border-bottom:5px solid #28a783}.head-inner{max-width:1040px;margin:auto;padding:45px 30px 36px}.date{color:#bfd3df;font-size:13px;margin:0 0 7px;letter-spacing:.03em}h1{font-size:clamp(1.75rem,4.5vw,2.65rem);line-height:1.35;margin:0 0 12px;letter-spacing:-.025em}.intro{color:#d8e6ec;font-size:16px;max-width:760px;margin:0}.wrap{max-width:1040px;margin:0 auto;padding:26px 30px 48px}.notice{border:1px solid #a7d9c5;border-left:5px solid var(--green);border-radius:var(--radius);background:var(--green-bg);padding:20px 22px;margin-bottom:18px}.notice p{margin:5px 0 0}.pill{display:inline-block;font-size:12px;font-weight:750;line-height:1.4;border-radius:999px;padding:4px 11px;color:var(--green);background:#d2eee1}.lead{font-size:1.13rem;font-weight:750}.small{font-size:13px;color:var(--muted)}nav{display:flex;gap:8px 20px;flex-wrap:wrap;margin-bottom:22px;padding:12px 15px;border:1px solid var(--line);background:#fff;border-radius:var(--radius)}nav a{font-size:13px;font-weight:650;text-decoration:none}main{display:grid;gap:18px}section{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:25px 27px;scroll-margin-top:12px}h2{font-size:1.42rem;margin:0 0 16px;line-height:1.5;border-left:4px solid #23967b;padding-left:12px}h3{font-size:1.03rem;margin:20px 0 7px}p{margin:8px 0 13px}ul,ol{padding-left:1.45em;margin:8px 0 14px}li{margin:.25em 0}code,kbd{font-family:Consolas,"SFMono-Regular",monospace;background:#edf2f5;border-radius:4px;padding:2px 5px;font-size:.92em}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#132b39;color:#e6f3f5;padding:14px 16px;border-radius:9px;font:14px/1.7 Consolas,monospace;margin:10px 0 16px}.sup{font-size:.73em;vertical-align:super;font-weight:650;text-decoration:none;white-space:nowrap}.flow{display:grid;grid-template-columns:1fr 22px 1.3fr 22px 1fr;align-items:center;gap:9px;margin:16px 0}.node{border:1px solid var(--line);background:#f7fafb;border-radius:10px;padding:14px 10px;text-align:center;min-width:0}.node strong{display:block;font-size:1.05rem}.node span{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:5px}.node.waf{background:var(--green-bg);border:2px solid #399e7b}.arrow{font-size:22px;color:#718c98;text-align:center}.blockreason{display:flex;gap:10px;align-items:baseline;background:var(--red-bg);border:1px solid #efc5bd;border-radius:8px;padding:10px 13px;color:var(--red);margin:0 0 15px}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}.panel{padding:15px 17px;border:1px solid var(--line);border-radius:10px;background:#f7fafb}.panel h3{margin:0 0 7px}.panel p:last-child{margin-bottom:0}.amber{background:var(--amber-bg);color:#684206;border-left:4px solid #d4a24b;border-radius:8px;padding:12px 15px;margin:15px 0}.amber p{margin:0}.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin:12px 0 16px}table{width:100%;border-collapse:collapse;text-align:left;line-height:1.65}thead th{background:#eaf0f3;font-weight:700;color:#233d4f}th,td{padding:11px 13px;vertical-align:top;border-bottom:1px solid var(--line)}tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}tbody th{font-weight:700;min-width:120px}td code{white-space:normal}.status{color:var(--green);font-weight:700}.suspect{color:var(--amber);font-weight:700}.steps{list-style:none;padding:0;counter-reset:step;display:grid;gap:12px;margin:12px 0}.steps li{counter-increment:step;border:1px solid var(--line);border-radius:9px;padding:14px 14px 14px 50px;position:relative;margin:0}.steps li:before{content:counter(step);position:absolute;left:13px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;text-align:center;line-height:26px;font-weight:700}.steps strong{display:block}.steps p{margin:4px 0 0}.breadcrumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;margin:10px 0}.breadcrumbs span{background:#edf2f5;border:1px solid #d8e2e8;border-radius:5px;padding:5px 8px}.breadcrumbs b{font-weight:500;color:#71808b}.sources{padding-left:1.7em}.sources li{padding:3px 0}.sources a{font-weight:600}.sources .domain{display:block;font-size:12px;color:var(--muted)}footer{color:var(--muted);font-size:12px;max-width:1040px;padding:0 30px 30px;margin:auto}hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+@media(max-width:700px){.head-inner{padding:29px 18px 25px}.wrap{padding:17px 13px 30px}section{padding:19px 16px}.split{grid-template-columns:1fr}.flow{grid-template-columns:1fr;gap:5px}.arrow{transform:rotate(90deg);line-height:1.1}.node{padding:13px}.notice{padding:16px}nav{gap:7px 14px}.table-scroll th,.table-scroll td{padding:10px}footer{padding:0 13px 22px}}
+@media print{body{background:white;font-size:10.5pt;line-height:1.6}header{background:white;color:var(--ink);border-bottom:2px solid var(--green)}.head-inner{padding:0 0 16px}.date,.intro{color:var(--muted)}.wrap{max-width:none;padding:14px 0}nav{display:none}main{gap:10px}section{border:1px solid #bbb;padding:14px;break-inside:auto}h2,h3{break-after:avoid}tr,.notice,.flow,.panel,.steps li,.blockreason{break-inside:avoid}a{color:#245b79}footer{padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:14mm}}
+</style>
+</head>
+<body>
+<header><div class="head-inner">
+<p class="date">2026年12月26日｜社内技術資料</p>
+<h1>カゴヤのセキュリティとWAF運用</h1>
+<p class="intro">SiteGuard Server Editionと、HUGの個人記録・専門的支援加算の保存エラーについて</p>
+</div></header>
+<div class="wrap">
+<div class="notice">
+<span class="pill">運用前提：WAF有効</span>
+<p class="lead">カゴヤが提供するWAF機能を有効にしている。</p>
+<p>カゴヤの管理サービスとしてWAFを使用する構成を前提にする。今回のエラー画面には <strong>SiteGuard Server Edition</strong> の名称が表示されており、WAFが保存通信を拒否した可能性が高い。</p>
+<p class="small">WAF有効は利用者からの情報。実際の契約プラン、管理画面の設定値、発生時のログ、SiteGuardの詳細構成は未確認。</p>
+</div>
+<nav aria-label="目次"><a href="#overview">セキュリティ機能</a><a href="#siteguard">SiteGuardの仕組み</a><a href="#error">保存エラー</a><a href="#settings">管理画面・ログ</a><a href="#action">対応方針</a><a href="#refs">公式資料</a></nav>
+<main>
+<section id="overview">
+<h2>カゴヤのセキュリティ機能</h2>
+<p>カゴヤのレンタルサーバーには、Webアプリケーション、ネットワーク通信、管理者の接続をそれぞれ保護する機能が用意されている。WAFとIPSは契約内容に応じて利用するオプションである。<a class="sup" href="#s1">[1]</a><a class="sup" href="#s2">[2]</a></p>
+<div class="table-scroll"><table><thead><tr><th scope="col">機能</th><th scope="col">役割</th><th scope="col">本件との関係</th></tr></thead><tbody>
+<tr><th scope="row">WAF</th><td>Webのリクエストを検査し、不正なパターンを防御する。</td><td class="status">有効（利用者情報）</td></tr>
+<tr><th scope="row">IPS</th><td>ネットワーク上の不正侵入や攻撃に対応する。月次報告などのサービスがある。</td><td>利用状況は未確認</td></tr>
+<tr><th scope="row">SSL/TLS（HTTPS）</th><td>通信の暗号化とサーバー認証。無料SSLの設定機能も提供。</td><td>WAFとは別の役割</td></tr>
+<tr><th scope="row">SSH・SFTP・FTPS</th><td>サーバー管理やファイル転送時の認証・通信保護。</td><td>保存リクエストの検査とは別</td></tr>
+<tr><th scope="row">アクセス制限・ログ</th><td>FTP接続元の制限やアクセス・エラー記録の確認。</td><td>調査に有用。契約・設定に依存</td></tr>
+</tbody></table></div>
+<p class="small">WAFはアプリケーション自身の認証・権限管理・安全なSQL処理・HTML出力時のエスケープに代わるものではない。</p>
+</section>
+<section id="siteguard">
+<h2>カゴヤのWAFとSiteGuardの関係</h2>
+<div class="split">
+<div class="panel"><h3>カゴヤが提供するサービス</h3><p>カゴヤは2017年の公式記事で、当時のレンタルサーバー向けWAFオプションに<strong>SiteGuard Lite</strong>を採用していたことを公表している。<a class="sup" href="#s3">[3]</a></p></div>
+<div class="panel"><h3>SiteGuard Server Edition</h3><p>SiteGuard Liteの後継名称。Apache・Nginx・IISなどと連携するホスト型WAFで、Webサーバー上でリクエストを検査する。Cloudflareを必要としない独立製品である。<a class="sup" href="#s4">[4]</a></p></div>
+</div>
+<h3>想定される通信構成</h3>
+<div class="flow" role="img" aria-label="hug-banso-naviからのHTTPS通信をカゴヤのサーバー側WAFで検査し、許可された通信だけがHUGのアプリケーションへ到達する概念図">
+<div class="node"><strong>hug-banso-navi</strong><span>職員・Electronアプリ<br>記録を送信</span></div><div class="arrow" aria-hidden="true">→</div>
+<div class="node waf"><strong>カゴヤのWAF</strong><span>SiteGuard Server Edition<br>HTTP/HTTPSのリクエストを検査</span></div><div class="arrow" aria-hidden="true">→</div>
+<div class="node"><strong>HUG</strong><span>Webアプリケーション<br>記録の保存処理</span></div>
+</div>
+<div class="blockreason"><strong>拒否時：</strong><span>WAFで通信が停止し、HUGの保存処理が開始されない可能性がある。</span></div>
+<p class="small">上図は仕組みを説明する概念図。特定のHUGサーバーの構成や、Cloudflareの併用有無を確認したものではない。</p>
+<h3>主な防御対象</h3>
+<p>SQLインジェクション、クロスサイトスクリプティング（XSS）、ディレクトリトラバーサル、OSコマンドインジェクションなどのWeb攻撃を検知する。<a class="sup" href="#s5">[5]</a> 判定されるのは通信のパターンであり、文章の文脈が正当でも誤検知が起こり得る。</p>
+</section>
+<section id="error">
+<h2>今回のHUG保存エラー</h2>
+<p>児童対応記録にプログラミングの説明としてHTMLタグが含まれていた際に保存エラーが報告された。画面の主要な表示は次のとおり。</p>
+<pre>Forbidden access
+Powered by SiteGuard Server Edition</pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">対象文字列</th><th scope="col">確認状況</th></tr></thead><tbody>
+<tr><th scope="row"><code>&lt;script&gt;</code></th><td>今回の文章に含まれる。XSS検知による誤検知が有力な候補。</td></tr>
+<tr><th scope="row"><code>&lt;/script&gt;</code></th><td>アプリ側の検査対象に追加。実際の単独保存失敗は未確認。</td></tr>
+<tr><th scope="row"><code>&#96;for&#96;</code> など</th><td>過去の保存失敗報告あり。SQLエラーとWAF拒否のどちらが原因かは未確定。</td></tr>
+</tbody></table></div>
+<div class="amber"><p><strong>確定していない事項：</strong> HTTPステータスは403相当と推測されるが未計測。実際に一致したシグネチャ、対象パラメータ、拒否の時点はWAFログで確認する必要がある。</p></div>
+<p>単にJavaScriptやforという用語を書いたことが攻撃を意味するわけではない。児童の指導記録として正当な文章を扱う場面と、不正な入力を区別して調査する。</p>
+</section>
+<section id="settings">
+<h2>カゴヤの管理画面・ログ確認</h2>
+<p><a href="https://cp.kagoya.net/" target="_blank" rel="noopener noreferrer">KAGOYA コントロールパネル</a> に、権限のある管理者がログインする。WAFの申込・設定状態を確認する。<a class="sup" href="#s6">[6]</a></p>
+<div class="breadcrumbs" aria-label="管理画面のメニュー"><span>Webサイト</span><b>›</b><span>WAF</span><b>›</b><span>WAF設定</span></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">確認項目</th><th scope="col">内容</th></tr></thead><tbody>
+<tr><th scope="row">WAF設定</th><td>全対象ドメインに適用する共通設定と、ドメイン別設定を確認する。</td></tr>
+<tr><th scope="row">ログ設定</th><td>保存機能・メール通知の有無を確認。公式マニュアルでは初期値はOFF。</td></tr>
+<tr><th scope="row">ログ表示</th><td>保存が有効で、契約プランが対応していれば検知記録を確認できる。</td></tr>
+<tr><th scope="row">ログ保存先</th><td><code>/home/(アカウント名)/etc/waf</code> と案内されている。</td></tr>
+<tr><th scope="row">保存期間</th><td>カゴヤのログ出力付きWAFの案内では5日分。契約・運用条件を確認する。</td></tr>
+</tbody></table></div>
+<p class="small">公式のログ設定マニュアルでは共用サーバーのログ保存・メール通知が非対応とされている。ログが保存されていなかった場合、過去の拒否を追跡できない場合がある。<a class="sup" href="#s5">[5]</a><a class="sup" href="#s7">[7]</a></p>
+<div class="amber"><p><strong>設定上の制約：</strong> カゴヤの標準WAFマニュアルではドメイン別の有効・無効は可能だが、検知ルールごとの許可・拒否はできないと案内されている。SiteGuard製品そのものの管理機能と、カゴヤが利用者に開放している機能は区別する。<a class="sup" href="#s8">[8]</a></p></div>
+</section>
+<section id="action">
+<h2>推奨する対応方針</h2>
+<ol class="steps">
+<li><strong>WAFは有効のまま維持</strong><p>児童・職員の個人情報を保護するため、誤検知だけを理由としてWAF全体を無効化しない。</p></li>
+<li><strong>発生時の記録を集める</strong><p>発生日時、対象ドメイン・画面、HTTPステータス、リクエスト識別情報、ログ上の検知名を管理者が確認する。児童名・記録本文・認証情報は問い合わせから除くか適切にマスキングする。</p></li>
+<li><strong>アプリ側で保存前チェックを行う</strong><p>個人記録と専門的支援加算の登録モーダル、独自の下書き保存経路で既知の失敗候補を検知する。対象項目・行・位置を表示して送信を止め、入力内容は自動で削除・変換しない。</p></li>
+<li><strong>管理者からカゴヤへ相談</strong><p>実際に誤検知と確認できる場合、契約プランで利用できる調査・チューニングの手段を問い合わせる。WAFの機能を維持したうえで正常な記録を安全に保存する方法を検討する。</p></li>
+</ol>
+<p class="small">hug-banso-naviの送信前チェックは既知候補を対象にした補助機能。過去の修正パッチではモックを用いた自動テスト16件が成功したが、Electron全体のビルド、HUG実環境、本番WAFでの再現は未確認。HUG標準の保存ボタンを直接操作する場合はRenderer側のチェック対象外である。</p>
+</section>
+<section id="refs">
+<h2>公式情報・参考資料</h2>
+<p class="small">確認日：2026年12月26日。料金や契約別の機能・提供条件は最新の案内を参照。</p>
+<ol class="sources">
+<li id="s1"><a href="https://www.kagoya.jp/kir/function/" target="_blank" rel="noopener noreferrer">KAGOYA レンタルサーバー 機能一覧</a><span class="domain">kagoya.jp — SSL、サーバー管理、WAF・IPS</span></li>
+<li id="s2"><a href="https://www.kagoya.jp/option/security-ips-kir-managed/" target="_blank" rel="noopener noreferrer">IPS（月次レポート付）</a><span class="domain">kagoya.jp — IPSの役割と提供内容</span></li>
+<li id="s3"><a href="https://www.kagoya.jp/news/201707208296/" target="_blank" rel="noopener noreferrer">SiteGuard Liteの公式紹介記事公開のお知らせ（2017年7月20日）</a><span class="domain">kagoya.jp — 当時のWAF採用製品</span></li>
+<li id="s4"><a href="https://eg-secure.co.jp/siteguard/product/siteguard-server-edition/howto" target="_blank" rel="noopener noreferrer">SiteGuard Server Edition 導入ガイド</a><span class="domain">eg-secure.co.jp — 旧名称、動作方式</span></li>
+<li id="s5"><a href="https://www.kagoya.jp/option/security-waf-kir-managed/" target="_blank" rel="noopener noreferrer">WAF（ログ出力機能付）</a><span class="domain">kagoya.jp — 防御対象、ログ保存日数</span></li>
+<li id="s6"><a href="https://support.kagoya.jp/kir/manual/site_waf/waf.html" target="_blank" rel="noopener noreferrer">WAFの設定</a><span class="domain">support.kagoya.jp — 共通設定・ドメイン別設定</span></li>
+<li id="s7"><a href="https://support.kagoya.jp/kir/manual/site_waf/log.html" target="_blank" rel="noopener noreferrer">ログの保存・メール通知設定</a><span class="domain">support.kagoya.jp — ログ設定、ログ表示、保存先</span></li>
+<li id="s8"><a href="https://support.kagoya.jp/kir/manual/site_waf/index.html" target="_blank" rel="noopener noreferrer">WAFの概要・利用上の注意</a><span class="domain">support.kagoya.jp — 誤検知と設定上の制約</span></li>
+</ol>
+</section>
+</main></div>
+<footer>社内参考資料｜公開マニュアルと今回の保存エラーの報告を区別して記載。実際の設定・ログ・契約内容は管理者が確認すること。</footer>
+</body>
+</html>

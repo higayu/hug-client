@@ -1,3 +1,4 @@
+import { useSettingsRevision } from '@/hooks/useSettingsRevision'
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { selectLaravelAuth } from '@/store/slices/authSlice';
@@ -8,6 +9,7 @@ const unwrap = (response) => {
 };
 
 export default function ModelSelector({ disabled, onBusyChange }) {
+  const modelRevision = useSettingsRevision('models')
   const auth = useSelector(selectLaravelAuth);
   const accountId = auth.user?.staff_id ?? auth.user?.id;
   const [data, setData] = useState(null);
@@ -36,7 +38,7 @@ export default function ModelSelector({ disabled, onBusyChange }) {
     }
     load();
     return () => { active = false; };
-  }, [accountId, reload]);
+  }, [accountId, modelRevision, reload]);
 
   async function changeModel(value) {
     if (saving || disabled || !data) return;

@@ -145,7 +145,7 @@ function UITab() {
         createFormState(nextIniState)
       )
 
-      document.dispatchEvent(
+      window.dispatchEvent(
         new CustomEvent(
           'app-settings-updated',
           {

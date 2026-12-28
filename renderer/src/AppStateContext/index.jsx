@@ -14,6 +14,9 @@ import {
   useDispatch,
   useSelector,
 } from 'react-redux'
+import { clearDatabaseData } from '@/store/slices/databaseSlice'
+import { clearLaravelAuthentication, fetchLaravelAuthState } from '@/store/slices/authSlice'
+import { loadAllReload } from '@/utils/config/reloadSettings'
 import { resolveAiMode, selectCanChooseAiMode } from '@/utils/aiModePolicy'
 
 import {
@@ -243,6 +246,32 @@ export function AppStateProvider({
     },
     []
   )
+
+  useEffect(() => {
+    let sequence = 0
+    const refresh = async ({ serverChanged } = {}) => {
+      const current = ++sequence
+      if (serverChanged) {
+        dispatch(clearLaravelAuthentication())
+        dispatch(clearDatabaseData())
+        dispatch(resetChilledspaceRedux())
+        dispatch(updateAppStateRedux({ PROMPTS: {}, attendanceData: [] }))
+        // Invalidate mounted API consumers and outstanding database requests.
+        window.dispatchEvent(new CustomEvent('shared-settings-changed', { detail: 'server' }))
+      }
+      try {
+        await loadIni()
+        await loadAllReload({ reloadDatabase: false })
+        if (serverChanged && current === sequence) {
+          await dispatch(fetchLaravelAuthState())
+        }
+      } catch (error) {
+        console.error('[settings-changed] Reload failed:', error)
+      }
+    }
+    const remove = window.electronAPI?.onSettingsChanged?.(refresh)
+    return () => { sequence++; remove?.() }
+  }, [dispatch, loadIni])
 
   const saveIni = useCallback(
     async (override) => {

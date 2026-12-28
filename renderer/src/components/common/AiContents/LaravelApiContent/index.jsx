@@ -1,5 +1,6 @@
 
-import React, { useCallback, useEffect, useId, useState } from "react";
+import { useSettingsRevision } from '@/hooks/useSettingsRevision';
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useAppState } from "@/AppStateContext";
 import { useSelector } from "react-redux";
 import { selectSpaceChildId } from "@/store/workSpaceSelectors.js";
@@ -188,6 +189,7 @@ export default function LaravelApiContent({
   onPromptChange,
   onPromptTabsChange,
 }) {
+  const modelRevision = useSettingsRevision('models');
   const apiResultId = useId();
   const {
     showSuccessToast,
@@ -210,7 +212,9 @@ export default function LaravelApiContent({
   const [pendingAiRequests, setPendingAiRequests] = useState(0);
   const [modelError, setModelError] = useState("");
 
+  const modelRequest = useRef(0);
   const loadModels = useCallback(async () => {
+    const request = ++modelRequest.current;
     setModelBusy(true);
     setModelError("");
     try {
@@ -221,16 +225,17 @@ export default function LaravelApiContent({
       if (!result?.success || data?.success === false || !data?.selected) {
         throw new Error(result?.message || data?.message || "AIモデルを取得できませんでした。");
       }
+      if (request !== modelRequest.current) return;
       setModelSettings(data);
-      setSelectedModelId("");
     } catch (error) {
-      setModelError(error.message);
+      if (request === modelRequest.current) setModelError(error.message);
     } finally {
-      setModelBusy(false);
+      if (request === modelRequest.current) setModelBusy(false);
     }
   }, []);
 
-  useEffect(() => { loadModels(); }, [loadModels]);
+  useEffect(() => { loadModels(); return () => { modelRequest.current++; }; }, [loadModels, modelRevision, STAFF_ID]);
+  useEffect(() => { setSelectedModelId(""); setModelSettings(null); }, [STAFF_ID]);
 
   const selectModel = (event) => setSelectedModelId(event.target.value);
 

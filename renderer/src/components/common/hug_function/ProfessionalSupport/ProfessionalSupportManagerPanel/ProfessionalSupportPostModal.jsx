@@ -1,8 +1,11 @@
+import RecordSubmissionWordsPanel from '../../RecordSubmissionCheck/RecordSubmissionWordsPanel.jsx'
+import { useRecordSubmissionWarning, RecordSubmissionRulesRetry } from '../../RecordSubmissionCheck/useRecordSubmissionWarning.jsx'
 import { useEffect, useState } from 'react'
 
 import { ModalPortal } from '@/components/modals/ModalPortal.jsx'
 import { PlanNotesPanel } from '@/components/common/hug_function/Plan'
 import ToggleContainer from '@/components/ui/ToggleContainer'
+import { getProfessionalSupportSubmissionFields } from '../../RecordSubmissionCheck/index.js'
 
 export default function ProfessionalSupportPostModal({
   open,
@@ -62,6 +65,8 @@ export default function ProfessionalSupportPostModal({
     }
   }, [open, submitting, onCancel])
 
+  const submissionWarning = useRecordSubmissionWarning(getProfessionalSupportSubmissionFields({ title, contents }), open)
+
   if (!open) return null
 
   const saveLabel =
@@ -69,11 +74,14 @@ export default function ProfessionalSupportPostModal({
       ? '保存'
       : '下書き保存'
 
+
+
   const submitWithMode = () => {
     if (
       submitting ||
       !date ||
-      !contents.trim()
+      !contents.trim() ||
+      Boolean(submissionWarning)
     ) {
       return
     }
@@ -250,6 +258,14 @@ export default function ProfessionalSupportPostModal({
             />
           </label>
 
+          <RecordSubmissionWordsPanel />
+            <RecordSubmissionRulesRetry />
+            {submissionWarning && (
+            <p role="status" className="mt-3 rounded border border-amber-600 bg-amber-950/60 px-3 py-2 text-xs text-amber-200">
+              {submissionWarning}
+            </p>
+          )}
+
           {errorMessage ? (
             <div className="mt-3 rounded border border-red-700 bg-red-950/60 px-3 py-2 text-xs text-red-200">
               {errorMessage}
@@ -271,7 +287,8 @@ export default function ProfessionalSupportPostModal({
               disabled={
                 submitting ||
                 !date ||
-                !contents.trim()
+                !contents.trim() ||
+                Boolean(submissionWarning)
               }
               className="rounded bg-purple-600 px-4 py-2 text-sm font-semibold hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
             >

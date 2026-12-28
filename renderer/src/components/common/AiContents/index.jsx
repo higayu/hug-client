@@ -1,6 +1,9 @@
 // ./Parts/AiContents/index.jsx
 import React, { useEffect, useState } from "react";
 import { useAppState } from "@/AppStateContext";
+import { useSelector } from 'react-redux';
+import { selectStaffs } from '@/store/slices/databaseSlice';
+import { useSettingsRevision } from '@/hooks/useSettingsRevision';
 import { usePrompt } from "@/hooks/usePrompt";
 
 import OpenAiContent from "./OpenAiContent";
@@ -26,6 +29,8 @@ export default function AiContents({ spaceId, activePromptKey, onPromptChange, o
     STAFF_ID,
     updateAppState,
   } = useAppState();
+  const staff = useSelector(selectStaffs).find(row => String(row.id) === String(STAFF_ID));
+  const promptRevision = useSettingsRevision('prompts');
   const { getActiveAiPrompts } = usePrompt();
   const [promptError, setPromptError] = useState("");
   const AiComponent = AI_COMPONENT_MAP[USE_AI];
@@ -67,7 +72,7 @@ export default function AiContents({ spaceId, activePromptKey, onPromptChange, o
     return () => {
       cancelled = true;
     };
-  }, [DATABASE_TYPE, STAFF_ID, getActiveAiPrompts, updateAppState]);
+  }, [DATABASE_TYPE, STAFF_ID, staff?.use_my_prompt, staff?.company_id, promptRevision, getActiveAiPrompts, updateAppState]);
 
   if (!AiComponent) {
     return (

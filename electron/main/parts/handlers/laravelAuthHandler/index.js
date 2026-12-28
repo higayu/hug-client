@@ -1,3 +1,4 @@
+const wafCheckKeywords = require('./wafCheckKeywords');
 const promptHistories = require("./promptHistories");
 // main/parts/handlers/laravelAuthHandler/index.js
 
@@ -22,6 +23,7 @@ const laravelApiClient = require("../../../../../src/laravelApiClient");
  * このファイルで登録するIPCチャンネル。
  */
 const IPC_CHANNELS = [
+  'laravel:waf-check-keywords:list',
   "laravel:ai-prompt-histories:list",
   "laravel:ai-prompt-histories:show",
   "laravel:ai-prompt-histories:restore",
@@ -576,6 +578,7 @@ function registerLaravelAuthHandlers(
 
   ipcMain.handle("laravel:inquiries:store", inquiries.storeHandler);
 
+  ipcMain.handle('laravel:waf-check-keywords:list', wafCheckKeywords.listHandler);
   ipcMain.handle("laravel:ai-prompt-histories:list", promptHistories.listHandler);
   ipcMain.handle("laravel:ai-prompt-histories:show", promptHistories.showHandler);
   ipcMain.handle("laravel:ai-prompt-histories:restore", promptHistories.restoreHandler);

@@ -275,6 +275,7 @@ var require_electronApi = __commonJS({
         ),
         laravel_childRecord_delete: (id) => ipcRenderer2.invoke("laravel:child-record:delete", id),
         laravel_procedure_getActiveAiPrompt: (data) => ipcRenderer2.invoke("laravel:procedure:get-active-ai-prompt", data),
+        laravel_wafCheckKeywords_list: () => ipcRenderer2.invoke("laravel:waf-check-keywords:list"),
         laravel_aiPromptHistories_list: (data) => ipcRenderer2.invoke("laravel:ai-prompt-histories:list", data),
         laravel_aiPromptHistories_show: (data) => ipcRenderer2.invoke("laravel:ai-prompt-histories:show", data),
         laravel_aiPromptHistories_restore: (data) => ipcRenderer2.invoke("laravel:ai-prompt-histories:restore", data),
@@ -386,6 +387,11 @@ var require_electronApi = __commonJS({
           const listener = (_event, state) => callback(state);
           ipcRenderer2.on("app-lock-state-changed", listener);
           return () => ipcRenderer2.removeListener("app-lock-state-changed", listener);
+        },
+        onSettingsChanged: (callback) => {
+          const listener = (_event, details) => callback(details);
+          ipcRenderer2.on("app-settings-changed", listener);
+          return () => ipcRenderer2.removeListener("app-settings-changed", listener);
         },
         readConfig: () => ipcRenderer2.invoke("read-config"),
         saveConfig: (data) => ipcRenderer2.invoke("save-config", data),

@@ -1,4 +1,6 @@
 // main/parts/readfile/iniHandler/index.js
+const { notifySettingsChanged } = require('../settingsChanged');
+const laravelApiClient = require('../../../../../src/laravelApiClient');
 const fs = require("fs");
 const path = require("path");
 const { getIniPath } = require("../../utils/pathResolver");
@@ -131,7 +133,10 @@ function handleIniAccess(ipcMain) {
       saveData.version = data?.version || DEFAULT_INI.version;
 
       const jsonString = JSON.stringify(saveData, null, 2);
+      const serverChanged = currentData.apiSettings?.laravelURL !== saveData.apiSettings?.laravelURL;
+      if (serverChanged) laravelApiClient.logout();
       fs.writeFileSync(filePath, jsonString, "utf8");
+      notifySettingsChanged(serverChanged);
 
       return { success: true, data: saveData };
     } catch (err) {
@@ -150,7 +155,9 @@ function handleIniAccess(ipcMain) {
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
       const defaultIni = getDefaultIni();
+      laravelApiClient.logout();
       fs.writeFileSync(filePath, JSON.stringify(defaultIni, null, 2), "utf8");
+      notifySettingsChanged(true);
       return { success: true, data: defaultIni };
     } catch (err) {
       console.error("❌ ini.json リセットエラー:", err);
@@ -213,7 +220,10 @@ function handleIniAccess(ipcMain) {
       removeRetiredUiSettings(data);
 
       // 原子的書き込み
+      const serverChanged = settingPath === 'apiSettings.laravelURL' || settingPath === 'apiSettings';
+      if (serverChanged) laravelApiClient.logout();
       fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf8");
+      notifySettingsChanged(serverChanged);
 
       return { success: true, data };
 

@@ -1,3 +1,5 @@
+import RecordSubmissionWordsPanel from '../../RecordSubmissionCheck/RecordSubmissionWordsPanel.jsx'
+import { useRecordSubmissionWarning, RecordSubmissionRulesRetry } from '../../RecordSubmissionCheck/useRecordSubmissionWarning.jsx'
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import store from '@/store/store.js'
@@ -7,6 +9,7 @@ import PlanNotesPanel from '@/components/common/hug_function/Plan/PlanNotesPanel
 import { fetchPersonSupportPlan } from '@/components/common/hug_function/Plan/PersonSupportPlan/function'
 import { selectChildren, setAllTables } from '@/store/slices/databaseSlice'
 import { laravelApi } from '@/hooks/useDataBase/sql/laravelApi'
+import { getPersonalRecordSubmissionFields } from '../../RecordSubmissionCheck/index.js'
 import {
   isPersonalRecordEditPage,
   readPersonalRecord,
@@ -196,6 +199,10 @@ function PersonalRecordControls({ webview, childName, childId, date, initialOpen
   }, [webview, busy])
 
   const hasInitialRecord = Boolean(String(original ?? '').trim())
+  // 上書きでは保存対象外の既存記録を検査対象にしない。
+  const submissionWarning = useRecordSubmissionWarning(getPersonalRecordSubmissionFields({
+    existingText: value, newText: aiValue, saveMode, hasExistingRecord: hasInitialRecord,
+  }), open)
   const recordLayoutClass = !hasInitialRecord
     ? 'grid grid-cols-1'
     : savedRecordOpen
@@ -211,7 +218,7 @@ function PersonalRecordControls({ webview, childName, childId, date, initialOpen
         {message && <div role="status" className="max-w-sm rounded-lg bg-white border p-3 shadow-lg text-sm text-slate-800 pointer-events-auto">{message}</div>}
         <div className="flex gap-2 pointer-events-auto">
           <button type="button" onClick={showModal} className="rounded-lg bg-green-600 px-4 py-2 text-white shadow-lg hover:bg-green-700">個人記録を入力</button>
-          <button type="button" onClick={saveDraft} disabled={busy} className="rounded-lg bg-purple-700 px-4 py-2 text-white shadow-lg hover:bg-purple-800 disabled:opacity-50">下書き保存</button>
+          <button type="button" onClick={saveDraft} disabled={busy || Boolean(submissionWarning)} className="rounded-lg bg-purple-700 px-4 py-2 text-white shadow-lg hover:bg-purple-800 disabled:opacity-50">下書き保存</button>
         </div>
       </div>
       {open && (
@@ -247,11 +254,11 @@ function PersonalRecordControls({ webview, childName, childId, date, initialOpen
                 <legend className="px-1 text-sm font-semibold text-slate-800">入力済み記録への反映方法</legend>
                 <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                   <label className="flex items-center gap-2">
-                    <input type="radio" name="personal-record-save-mode" value="append" checked={saveMode === 'append'} onChange={() => setSaveMode('append')} />
+                    <input type="radio" name="personal-record-save-mode" value="append" checked={saveMode === 'append'} onChange={() => { setSaveMode('append'); setMessage('') }} />
                     追記（既存記録の後に追加）
                   </label>
                   <label className="flex items-center gap-2">
-                    <input type="radio" name="personal-record-save-mode" value="overwrite" checked={saveMode === 'overwrite'} onChange={() => setSaveMode('overwrite')} />
+                    <input type="radio" name="personal-record-save-mode" value="overwrite" checked={saveMode === 'overwrite'} onChange={() => { setSaveMode('overwrite'); setMessage('') }} />
                     上書き（渡された記録の内容に置換）
                   </label>
                 </div>
@@ -278,7 +285,7 @@ function PersonalRecordControls({ webview, childName, childId, date, initialOpen
                       id="personal-record-existing"
                       autoFocus
                       value={value}
-                      onChange={e => setValue(e.target.value)}
+                      onChange={e => { setValue(e.target.value); setMessage('') }}
                       readOnly={saveMode === 'overwrite'}
                       className={`min-h-0 w-full flex-1 resize-y overflow-y-auto rounded-lg border border-slate-300 p-3 text-sm text-slate-900 ${saveMode === 'overwrite' ? 'bg-slate-100' : 'bg-white'}`}
                       placeholder="WebView内の記録本文を入力してください"
@@ -295,18 +302,23 @@ function PersonalRecordControls({ webview, childName, childId, date, initialOpen
                   id="personal-record-ai"
                   autoFocus={!hasInitialRecord}
                   value={aiValue}
-                  onChange={e => setAiValue(e.target.value)}
+                  onChange={e => { setAiValue(e.target.value); setMessage('') }}
                   className="min-h-0 w-full flex-1 resize-none overflow-y-auto rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900"
                   placeholder="保存済みの呼び出し元の記録は空です"
                 />
               </div>
             </div>
             {(value !== original || aiValue !== '') && <p className="text-xs text-amber-700">{hasInitialRecord && saveMode === 'overwrite' ? '「入力欄に反映」で呼び出し元の記録の内容に置き換えます。' : '「入力欄に反映」で既存記録と呼び出し元の記録を結合します（両方ある場合は改行2つ）。'} モーダルを閉じると未反映編集は破棄されます。</p>}
+            <RecordSubmissionWordsPanel />
+            <RecordSubmissionRulesRetry />
+            {submissionWarning && (
+              <p role="status" className="shrink-0 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">{submissionWarning}</p>
+            )}
             {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
             <footer className="flex flex-wrap justify-end gap-2">
               <button type="button" onClick={() => setOpen(false)} disabled={busy} className="rounded-lg border px-4 py-2 text-slate-800">キャンセル</button>
-              <button type="button" onClick={applyValue} disabled={busy} className="rounded-lg bg-green-600 px-4 py-2 text-white disabled:opacity-50">入力欄に反映</button>
-              <button type="button" onClick={saveDraft} disabled={busy} className="rounded-lg bg-purple-700 px-4 py-2 text-white disabled:opacity-50">反映して下書き保存</button>
+              <button type="button" onClick={applyValue} disabled={busy || Boolean(submissionWarning)} className="rounded-lg bg-green-600 px-4 py-2 text-white disabled:opacity-50">入力欄に反映</button>
+              <button type="button" onClick={saveDraft} disabled={busy || Boolean(submissionWarning)} className="rounded-lg bg-purple-700 px-4 py-2 text-white disabled:opacity-50">反映して下書き保存</button>
             </footer>
           </section>
         </div>

@@ -79,6 +79,8 @@ test('INI read and writes preserve allowed AI modes for every user', async () =>
     fs.writeFileSync(filename, JSON.stringify({ version: 'test', apiSettings: { useAI: 'gemini', facilityId: '3' } }));
     const defaults = { version: 'test', apiSettings: { useAI: 'LaravelApi' } };
     const module = { exports: {} };
+    const notifications = [];
+    let logouts = 0;
     vm.runInNewContext(fs.readFileSync(path.join(project, 'electron/main/parts/readfile/iniHandler/index.js'), 'utf8'), {
       module, exports: module.exports, console,
       require(id) {
@@ -86,6 +88,8 @@ test('INI read and writes preserve allowed AI modes for every user', async () =>
         if (id === 'path') return path;
         if (id === '../../utils/pathResolver') return { getIniPath: () => filename };
         if (id === './defaultIni') return { DEFAULT_INI: defaults, getDefaultIni: () => JSON.parse(JSON.stringify(defaults)), normalizeMemoAutoSaveSettings() {} };
+        if (id === '../settingsChanged') return { notifySettingsChanged: (server) => notifications.push(server) };
+        if (id === '../../../../../src/laravelApiClient') return { logout: () => { logouts++; } };
         if (id === './aiModePolicy') return mainPolicy('staff');
         throw new Error(`Unexpected module ${id}`);
       },
@@ -99,6 +103,16 @@ test('INI read and writes preserve allowed AI modes for every user', async () =>
     const result = await handlers['update-ini-setting'](null, 'apiSettings.useAI', 'chatGPT');
     assert.equal(result.data.apiSettings.useAI, 'chatGPT');
     assert.equal(result.data.apiSettings.facilityId, '3');
+    assert.equal(JSON.parse(fs.readFileSync(filename)).apiSettings.useAI, 'chatGPT');
+    assert.equal(logouts, 0);
+    assert.deepEqual(notifications, [false, false]);
+    const changed = await handlers['save-ini'](null, { apiSettings: { laravelURL: 'https://example.test' } });
+    assert.equal(changed.success, true);
+    assert.equal(logouts, 1);
+    assert.equal(notifications.at(-1), true);
+    await handlers['update-ini-setting'](null, 'apiSettings.laravelURL', 'https://other.test');
+    assert.equal(logouts, 2);
+    assert.equal(notifications.at(-1), true);
     assert.equal(JSON.parse(fs.readFileSync(filename)).apiSettings.useAI, 'chatGPT');
   } finally {
     if (fs.existsSync(filename)) fs.unlinkSync(filename);

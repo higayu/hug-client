@@ -1,3 +1,4 @@
+import { notifySettingsChanged } from '@/hooks/useSettingsRevision'
 import { useEffect, useState } from 'react'
 import { useToast } from '@/utils/notifications.jsx'
 
@@ -23,6 +24,7 @@ export default function UseModelSetting({ data, onSaved }) {
       }
       const response = await window.electronAPI.laravel_ai_updateDefaultModel(setting.feature_code, aiTypeId)
       if (!response?.success) throw new Error(response?.message || response?.error?.message || '標準モデルを更新できませんでした。')
+      notifySettingsChanged('models')
       showSuccessToast(`${setting.display_name}の標準AIモデルを更新しました`)
       await onSaved?.()
     } catch (cause) {

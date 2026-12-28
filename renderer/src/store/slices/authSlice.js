@@ -58,6 +58,7 @@ const initialState = {
   authenticated: false,
   hasAccessToken: false,
   status: "idle",
+  currentRequestId: null,
   error: null,
 };
 
@@ -82,11 +83,14 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchLaravelAuthState.pending, (state) => {
+      .addCase(fetchLaravelAuthState.pending, (state, action) => {
+        state.currentRequestId = action.meta.requestId;
         state.status = "loading";
         state.error = null;
       })
       .addCase(fetchLaravelAuthState.fulfilled, (state, action) => {
+        if (state.currentRequestId !== action.meta.requestId) return;
+        state.currentRequestId = null;
         state.user = action.payload.user;
         state.authenticated = true;
         state.hasAccessToken = true;
@@ -94,6 +98,8 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchLaravelAuthState.rejected, (state, action) => {
+        if (state.currentRequestId !== action.meta.requestId) return;
+        state.currentRequestId = null;
         state.user = null;
         state.authenticated = false;
         state.hasAccessToken = false;

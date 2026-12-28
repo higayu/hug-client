@@ -1,4 +1,5 @@
 // banso-navi\hug-client-not-request\renderer\src\hooks\useDataBase\index.js
+import { useSettingsRevision } from '@/hooks/useSettingsRevision';
 import { useCallback, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { selectFacilityId } from "@/store/slices/appStateSlice";
@@ -8,6 +9,8 @@ import { fetchLaravelAuthState } from "@/store/slices/authSlice";
 import { laravelApi } from "./sql/laravelApi";
 
 export function useDataBase({ autoLoad = false } = {}) {
+  const serverRevision = useSettingsRevision('server');
+  const generationRef = useRef(0);
   const dispatch = useDispatch();
   const facilityId = useSelector(selectFacilityId);
   const appState = useAppState();
@@ -20,12 +23,15 @@ export function useDataBase({ autoLoad = false } = {}) {
     async (options = {}) => {
       if (loadingRef.current && !options.force) return false;
 
+      const generation = generationRef.current;
       loadingRef.current = true;
       try {
         const tables = await laravelApi.getAllTables(options.params ?? {});
         if (!tables || typeof tables !== "object" || Array.isArray(tables)) {
           throw new Error("Laravel APIからテーブルデータを取得できませんでした。");
         }
+
+        if (generation !== generationRef.current) return false;
 
         // 課題タイプの取得が失敗した場合、別施設の古いデータを残さない。
         const currentFacilityId = Number(facilityId);
@@ -38,6 +44,7 @@ export function useDataBase({ autoLoad = false } = {}) {
         // 一覧取得に失敗しても別施設の課題を誤表示しないようにする。
         dispatch(setRecordTypes([]));
         const [recordTypes, categories] = await Promise.all([laravelApi.getRecordTypes(currentFacilityId), laravelApi.getRecordTypeCategories()]);
+        if (generation !== generationRef.current) return false;
         await dispatch(fetchAllTables(tables));
         dispatch(setRecordTypes(recordTypes));
         dispatch(setRecordTypeCategories(categories));
@@ -52,6 +59,18 @@ export function useDataBase({ autoLoad = false } = {}) {
     },
     [dispatch, facilityId],
   );
+
+  useEffect(() => {
+    const invalidate = ({ detail }) => {
+      if (detail === 'server') generationRef.current++;
+    };
+    window.addEventListener('shared-settings-changed', invalidate);
+    return () => window.removeEventListener('shared-settings-changed', invalidate);
+  }, []);
+
+  useEffect(() => {
+    if (autoLoad && serverRevision > 0) void loadDataBase({ force: true, reason: 'server-changed' });
+  }, [autoLoad, serverRevision, loadDataBase]);
 
   // ✅ reloadData関数を追加
   const reloadData = useCallback(async (options = {}) => {

@@ -1,3 +1,5 @@
+import { getTodayYmdString } from '@/utils/date/dateYMD'
+
 function ChildKadaiFilter({
   selectedChildName,
   selectedChildId,
@@ -19,7 +21,21 @@ function ChildKadaiFilter({
         </div>
       </div>
 
-      {mode === "date" ? <label className="text-sm font-medium">対象日付<input type="date" value={date} onChange={e => onDateChange(e.target.value)} className="ml-2 rounded border px-3 py-1" /></label> : <>
+      {mode === "date" ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="text-sm font-medium">
+            対象日付
+            <input type="date" value={date} onChange={e => onDateChange(e.target.value)} className="ml-2 rounded border px-3 py-1" />
+          </label>
+          <button
+            type="button"
+            onClick={() => onDateChange(getTodayYmdString())}
+            className="rounded border border-blue-600 px-3 py-1 text-sm text-blue-700 hover:bg-blue-50"
+          >
+            今日
+          </button>
+        </div>
+      ) : <>
       <label className="text-sm font-medium">
         <span className="mb-1 block">課題分類</span>
         <select value={categoryId} onChange={e => onCategoryChange?.(e.target.value)} className="w-40 rounded border px-3 py-1">

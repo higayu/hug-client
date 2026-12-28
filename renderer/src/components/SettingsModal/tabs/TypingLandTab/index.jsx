@@ -1,3 +1,4 @@
+import { notifySettingsChanged } from '@/hooks/useSettingsRevision'
 import { useEffect, useRef, useState } from 'react'
 import SideBar from './SideBar'
 import DetailPage from './DetailPage'
@@ -119,6 +120,7 @@ export default function TypingLandTab({ isActive }) {
       } else {
         setNotice('変更を保存しました。')
       }
+      notifySettingsChanged('typingland')
       setVersion(v => v + 1)
       return true
     } catch (e) {

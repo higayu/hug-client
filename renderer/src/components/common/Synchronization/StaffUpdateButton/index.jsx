@@ -1,3 +1,4 @@
+import { useDataBase } from '@/hooks/useDataBase';
 import CatLoadingDialog from '@/components/ui/CatLoadingDialog'
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -22,6 +23,7 @@ export default function StaffUpdateButton({
   className = '',
   webview = null,
 }) {
+  const { reloadData } = useDataBase();
   const [isLoading, setIsLoading] =
     useState(false);
 
@@ -99,6 +101,11 @@ export default function StaffUpdateButton({
       const syncResult =
         await window.electronAPI
           .syncHugStaffs(result);
+
+      if (syncResult?.success === false) throw new Error(syncResult.message || '同期に失敗しました');
+      if (!await reloadData({ reason: 'hug-staff-synced', force: true })) {
+        throw new Error('同期は完了しましたが、一覧の再取得に失敗しました。');
+      }
 
       const responseSummary =
         syncResult == null

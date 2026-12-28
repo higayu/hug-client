@@ -1,6 +1,8 @@
 import { executeFlowV2 } from '@/components/WebAutomationV2'
+import { fetchAndAssertRecordSubmissionAllowed as assertRecordSubmissionAllowed, getProfessionalSupportSubmissionFields } from '../../RecordSubmissionCheck/index.js'
 
 export async function executeProfessionalSupportDraftPostInWebview(_webview, payload) {
+  await assertRecordSubmissionAllowed(getProfessionalSupportSubmissionFields(payload || {}))
   return executeFlowV2('professional_support_draft_save', payload || {})
 }
 

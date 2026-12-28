@@ -1,3 +1,4 @@
+import { useDataBase } from '@/hooks/useDataBase';
 import CatLoadingDialog from '@/components/ui/CatLoadingDialog'
 // main/parts/handlers/hug/ChildrenUpdateButton/index.jsx
 import { useState } from "react"
@@ -15,6 +16,7 @@ export default function ChildrenUpdateButton({
   className = "",
   webview = null,
 }) {
+  const { reloadData } = useDataBase();
   const [isLoading, setIsLoading] = useState(false)
   const [label, setLabel] = useState("児童更新")
 
@@ -91,6 +93,11 @@ export default function ChildrenUpdateButton({
         )
 
       void 0
+
+      if (syncResult?.success === false) throw new Error(syncResult.message || '同期に失敗しました');
+      if (!await reloadData({ reason: 'hug-children-synced', force: true })) {
+        throw new Error('同期は完了しましたが、一覧の再取得に失敗しました。');
+      }
 
       const responseSummary =
         syncResult == null

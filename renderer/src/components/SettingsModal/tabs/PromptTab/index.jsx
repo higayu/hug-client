@@ -12,9 +12,11 @@ import { useToast } from '@/utils/notifications.jsx'
 import { PROMPT_DEFINITIONS } from './const'
 import PromptSection from './PromptSection'
 import PromptHistoryPanel from './PromptHistoryPanel'
+import { notifySettingsChanged, useSettingsRevision } from '@/hooks/useSettingsRevision'
 import { restorePromptHistory } from '@/hooks/usePrompt/history'
 
-function PromptTab() {
+function PromptTab({ isActive }) {
+  const serverRevision = useSettingsRevision('server')
   const { DATABASE_TYPE, STAFF_ID, PROMPTS: activePrompts, updateAppState } = useAppState()
 
   const auth = useSelector(selectLaravelAuth)
@@ -205,9 +207,12 @@ function PromptTab() {
     }
   }, [
     DATABASE_TYPE,
+    serverRevision,
     STAFF_ID,
     getActiveAiPrompts,
     authStaffId,
+    selectedStaff?.use_my_prompt,
+    selectedCompanyId,
     companyOnlyIds,
     canViewCompanyOnly,
     showErrorToast,
@@ -216,9 +221,10 @@ function PromptTab() {
   ])
 
   useEffect(() => {
+    if (isActive === false) return
     loadPrompts()
     return () => { loadSequence.current++ }
-  }, [loadPrompts])
+  }, [loadPrompts, isActive])
 
   const personalAllowedDefinitions = visibleDefinitions.filter(
     ({ itemId }) => !companyOnlyIds.has(itemId)
@@ -260,6 +266,7 @@ function PromptTab() {
         activeUpdates[key] = record
       }
     }
+    notifySettingsChanged('prompts')
     setPromptRecords((previous) => ({ ...previous, ...records }))
     setPrompts((previous) => ({ ...previous, ...texts }))
     setSavedPrompts((previous) => ({ ...previous, ...texts }))

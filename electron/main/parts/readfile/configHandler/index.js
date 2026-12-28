@@ -1,4 +1,5 @@
 // main/parts/readfile/configHandler/index.js
+const { notifySettingsChanged } = require('../settingsChanged');
 const fs = require("fs");
 const path = require("path");
 const { app, BrowserWindow, dialog, shell } = require("electron");
@@ -151,6 +152,7 @@ function handleConfigAccess(ipcMain) {
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
       fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf8");
+      notifySettingsChanged();
 
       return { success: true };
     } catch (err) {
@@ -179,6 +181,8 @@ function handleConfigAccess(ipcMain) {
 
       if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
       fs.copyFileSync(selectedFile, destPath);
+      if (fileName === 'ini.json') require('../../../../../src/laravelApiClient').logout();
+      notifySettingsChanged(fileName === 'ini.json');
 
       return { success: true, destination: destPath, fileName };
     } catch (err) {

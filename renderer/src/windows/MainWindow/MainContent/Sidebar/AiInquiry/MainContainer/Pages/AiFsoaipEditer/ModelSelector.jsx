@@ -1,8 +1,10 @@
+import { useSettingsRevision } from '@/hooks/useSettingsRevision'
 import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { selectLaravelAuth } from '@/store/slices/authSlice'
 
 export default function ModelSelector({ disabled, value, onChange, onReadyChange }) {
+  const modelRevision = useSettingsRevision('models')
   const auth = useSelector(selectLaravelAuth)
   const accountId = auth.user?.staff_id ?? auth.user?.id
   const [data, setData] = useState(null)
@@ -11,7 +13,7 @@ export default function ModelSelector({ disabled, value, onChange, onReadyChange
 
   useEffect(() => {
     let active = true
-    setData(null); setError(''); onChange(''); onReadyChange(false)
+    setData(null); setError(''); onReadyChange(false)
     async function load() {
       try {
         const api = window.electronAPI?.laravel_fsoaip_models
@@ -26,8 +28,12 @@ export default function ModelSelector({ disabled, value, onChange, onReadyChange
       }
     }
     load()
-    return () => { active = false }
-  }, [accountId, reload, onChange, onReadyChange])
+    useEffect(() => { onChange('') }, [accountId, onChange])
+
+  return () => { active = false }
+  }, [accountId, modelRevision, reload, onChange, onReadyChange])
+
+  useEffect(() => { onChange('') }, [accountId, onChange])
 
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-4">

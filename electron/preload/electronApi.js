@@ -341,6 +341,7 @@ function createElectronApi(ipcRenderer, isDebugMode) {
     laravel_procedure_getActiveAiPrompt: (data) =>
       ipcRenderer.invoke("laravel:procedure:get-active-ai-prompt", data),
 
+    laravel_wafCheckKeywords_list: () => ipcRenderer.invoke('laravel:waf-check-keywords:list'),
     laravel_aiPromptHistories_list: (data) => ipcRenderer.invoke("laravel:ai-prompt-histories:list", data),
     laravel_aiPromptHistories_show: (data) => ipcRenderer.invoke("laravel:ai-prompt-histories:show", data),
     laravel_aiPromptHistories_restore: (data) => ipcRenderer.invoke("laravel:ai-prompt-histories:restore", data),
@@ -516,6 +517,11 @@ function createElectronApi(ipcRenderer, isDebugMode) {
       const listener = (_event, state) => callback(state);
       ipcRenderer.on("app-lock-state-changed", listener);
       return () => ipcRenderer.removeListener("app-lock-state-changed", listener);
+    },
+    onSettingsChanged: (callback) => {
+      const listener = (_event, details) => callback(details);
+      ipcRenderer.on('app-settings-changed', listener);
+      return () => ipcRenderer.removeListener('app-settings-changed', listener);
     },
     readConfig: () =>
       ipcRenderer.invoke("read-config"),

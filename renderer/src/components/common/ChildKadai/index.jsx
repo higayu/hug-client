@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useDispatch, useSelector } from 'react-redux'
 import { useAppState } from '@/AppStateContext'
+import { addDaysToYmd, getTodayYmdString } from '@/utils/date/dateYMD'
 import { setRecordTypes, setRecordTypeCategories } from '@/store/slices/databaseSlice'
 import { laravelApi } from '@/hooks/useDataBase/sql/laravelApi'
 import { selectSpaceChildId } from '@/store/workSpaceSelectors.js'
@@ -32,11 +33,8 @@ function ChildKadai({ spaceId, selectedChildId: childId }) {
   const [recordTypeId, setRecordTypeId] = useState('')
 
   const [view, setView] = useState("kadai")
-  const [mode, setMode] = useState('type')
-  const [date, setDate] = useState(() => {
-    const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
-    return d.toISOString().slice(0, 10)
-  })
+  const [mode, setMode] = useState('date')
+  const [date, setDate] = useState(() => addDaysToYmd(getTodayYmdString(), -7))
   const [revision, setRevision] = useState(0)
   const requestId = useRef(0)
   const types = databaseState?.record_types

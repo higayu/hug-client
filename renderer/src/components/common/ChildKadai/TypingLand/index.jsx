@@ -1,3 +1,4 @@
+import { useSettingsRevision } from '@/hooks/useSettingsRevision'
 import { useEffect, useRef, useState } from 'react'
 import { RefreshCw, Keyboard, AlertCircle, Crown, Lock } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -166,12 +167,13 @@ function CpmChart({ rows }) {
 }
 
 function TypingLandRecords({ selectedChildId, facilityId }) {
+  const revision = useSettingsRevision('typingland')
   const [section, setSection] = useState('learning')
   const [page, setPage] = useState(1)
   const [refresh, setRefresh] = useState(0)
   const lastAccount = useRef(null)
   const [request, setRequest] = useState({ key: '', data: null, error: '' })
-  const requestKey = `${facilityId}:${selectedChildId}:${section}:${page}:${refresh}`
+  const requestKey = `${facilityId}:${selectedChildId}:${section}:${page}:${refresh}:${revision}`
   const facility = Number(facilityId)
   const child = Number(selectedChildId)
   const valid = Number.isSafeInteger(facility) && facility > 0 && Number.isSafeInteger(child) && child > 0
