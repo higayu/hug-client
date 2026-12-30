@@ -1,7 +1,7 @@
 import { validatePersonalRecordFlow } from "@/components/common/hug_function/PersonalRecord/PersonalRecordRange/policy";
 import { store } from "@/store/store";
 import { selectDebugFlg } from "@/store/slices/appStateSlice";
-import { selectIsGlobalAdmin, selectIsLaravelAuthenticated } from "@/store/slices/authSlice";
+import { selectIsGlobalAdmin, selectIsLaravelAuthenticated, selectTestProfile, profileExecutionStart, profileExecutionEnd } from "@/store/slices/authSlice";
 import { executeVirtualEntry } from "./moduleLoader";
 import { createWebAutomationV2Helpers } from "./helpers";
 
@@ -103,11 +103,11 @@ async function requestFlowBundle(api, method, params, label) {
   return response;
 }
 
-async function loadPublishedFlowBundle({ appKey, flowKey }) {
+async function loadPublishedFlowBundle({ appKey, flowKey, testProfileId }) {
   const api = getApi();
 
   const response = await requestFlowBundle(
-    api, "webAutomationV2_getFlowBundle", { appKey, flowKey },
+    api, "webAutomationV2_getFlowBundle", { appKey, flowKey, testProfileId },
     `[WebAutomationV2] 公開版Flow取得失敗: ${flowKey}`
   );
 
@@ -139,13 +139,13 @@ async function loadPublishedFlowBundle({ appKey, flowKey }) {
   return { flow, files };
 }
 
-async function loadDraftFlowBundle({ appKey, flowKey }) {
+async function loadDraftFlowBundle({ appKey, flowKey, testProfileId }) {
   const api = getApi();
   if (typeof api.webAutomationV2_getDraftTestFlowBundle !== "function") {
     throw new Error("下書きテスト用preload APIがありません");
   }
   const response = await requestFlowBundle(
-    api, "webAutomationV2_getDraftTestFlowBundle", { appKey, flowKey },
+    api, "webAutomationV2_getDraftTestFlowBundle", { appKey, flowKey, testProfileId },
     `[WebAutomationV2] 下書きFlow取得失敗: ${flowKey}`
   );
   const meta = response.meta || response.data?.meta || {};
@@ -201,7 +201,7 @@ async function writeExecutionLog(api, methodName, payload) {
 
   try {
     const response = await api[methodName](payload);
-    if (response == null || response === false || response?.ok === false) {
+    if (response == null || response === false || response?.ok === false || response?.success === false) {
       console.warn(`[WebAutomationV2] ログ記録を確認できません: ${methodName}`, {
         response,
         executionUuid: payload.executionUuid,
@@ -256,12 +256,16 @@ export async function executeFlowV2(
   const state = store.getState();
   const admin = selectIsLaravelAuthenticated(state) && selectIsGlobalAdmin(state);
   const debug = selectDebugFlg(state) === true;
-  const autoDraft = options.revisionMode == null && admin && debug;
+  const testProfileId = selectTestProfile(state)?.effective_profile?.id;
+  if (state.auth?.profileSwitching) throw new Error("権限切り替え中です");
+  if (testProfileId && options.revisionMode === "draft") throw new Error("権限テスト中は公開版のみ実行できます");
+  const autoDraft = !testProfileId && options.revisionMode == null && admin && debug;
   let draftTest = options.revisionMode === "draft" || autoDraft;
   if (draftTest && !admin) {
     throw new Error("下書きテストは管理者のみ利用できます");
   }
 
+  store.dispatch(profileExecutionStart());
   console.info("[WebAutomationV2] 実行開始", { flowKey, executionUuid });
   try {
     if (appKey === DEFAULT_APP_KEY) validatePersonalRecordFlow(store.getState(), flowKey, input);
@@ -269,16 +273,16 @@ export async function executeFlowV2(
     stage = "load-flow";
     if (draftTest) {
       try {
-        ({ flow, files } = await loadDraftFlowBundle({ appKey, flowKey }));
+        ({ flow, files } = await loadDraftFlowBundle({ appKey, flowKey, testProfileId }));
       } catch (error) {
         // 明示的な下書き指定や、権限・通信・その他の409エラーは代替しない。
         if (!autoDraft || error?.draftMissing !== true) throw error;
         console.info("[WebAutomationV2] 下書きなし: 公開版へ切り替え", { appKey, flowKey, executionUuid });
         draftTest = false;
-        ({ flow, files } = await loadPublishedFlowBundle({ appKey, flowKey }));
+        ({ flow, files } = await loadPublishedFlowBundle({ appKey, flowKey, testProfileId }));
       }
     } else {
-      ({ flow, files } = await loadPublishedFlowBundle({ appKey, flowKey }));
+      ({ flow, files } = await loadPublishedFlowBundle({ appKey, flowKey, testProfileId }));
     }
     debugLogMode = getDebugLogMode(flow);
     stage = "prepare-runtime";
@@ -297,6 +301,7 @@ export async function executeFlowV2(
       "webAutomationV2_executionLogStart",
       {
         executionUuid,
+        testProfileId,
         appKey,
         flowId: flow.id,
         flowKey: flow.flow_key || flowKey,
@@ -308,6 +313,7 @@ export async function executeFlowV2(
       }
     );
     logStarted = startLog.ok;
+    if (!logStarted && testProfileId) throw new Error("テスト権限の実行開始を確認できません");
     if (!logStarted) {
       console.warn("[WebAutomationV2] 実行ログ開始が未確認（実行は継続）", {
         flowKey, executionUuid, reason: startLog.reason,
@@ -329,6 +335,7 @@ export async function executeFlowV2(
         appKey,
         flowKey,
         executionUuid,
+        testProfileId,
       },
     });
 
@@ -343,6 +350,7 @@ export async function executeFlowV2(
       "webAutomationV2_executionLogFinish",
       {
         executionUuid,
+        testProfileId,
         status: "success",
         result: ((/^(personal_record|professional_support)_dom_/.test(String(flowKey)) || String(flowKey) === "professional_support_draft_save")) ? { redacted: true } : result,
         durationMs: Date.now() - startedAt,
@@ -365,6 +373,7 @@ export async function executeFlowV2(
       "webAutomationV2_executionLogFinish",
       {
         executionUuid,
+        testProfileId,
         status: "failed",
         errorMessage: error?.message || String(error),
         durationMs: Date.now() - startedAt,
@@ -383,6 +392,8 @@ export async function executeFlowV2(
     });
 
     throw error;
+  } finally {
+    store.dispatch(profileExecutionEnd());
   }
 }
 

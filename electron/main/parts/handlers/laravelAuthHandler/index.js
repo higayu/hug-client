@@ -102,6 +102,7 @@ const IPC_CHANNELS = [
   // ============================================================
   // Web Automation
   // ============================================================
+  "laravel:web-automation-v2:permission-profiles",
   "laravel:web-automation-v2:flow-bundle:get",
   "laravel:web-automation-v2:draft-test-bundle:get",
   "laravel:web-automation-v2:execution-log:start",
@@ -514,6 +515,10 @@ function registerLaravelAuthHandlers(
   // Web Automation
   // ============================================================
 
+  ipcMain.handle(
+    "laravel:web-automation-v2:permission-profiles",
+    webAutomationV2.permissionProfilesHandler
+  );
   ipcMain.handle(
     "laravel:web-automation-v2:flow-bundle:get",
     webAutomationV2.getFlowBundleHandler

@@ -1,3 +1,4 @@
+import ProfileSwitch from './ProfileSwitch'
 import WebAutomationInstruction from './components/WebAutomationInstruction'
 import AutomationRulesTab from './AutomationRulesTab'
 import BackEndButton from './BackEndButton'
@@ -18,6 +19,7 @@ export default function WebAutomation() {
         <BackEndButton />
       </div>
 
+      <ProfileSwitch />
       <WebAutomationInstruction />
 
       <AutomationRulesTab />

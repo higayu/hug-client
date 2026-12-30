@@ -126,6 +126,7 @@ var require_electronApi = __commonJS({
           data
         ),
         // ---- Web Automation V2 実行 ----
+        webAutomationV2_permissionProfiles: (payload = {}) => ipcRenderer2.invoke("laravel:web-automation-v2:permission-profiles", payload),
         webAutomationV2_getFlowBundle: (payload = {}) => ipcRenderer2.invoke(
           "laravel:web-automation-v2:flow-bundle:get",
           payload

@@ -54,6 +54,9 @@ const normalizeAuthUser = (user) => {
 };
 
 const initialState = {
+  testProfile: null,
+  profileBusy: 0,
+  profileSwitching: false,
   user: null,
   authenticated: false,
   hasAccessToken: false,
@@ -66,10 +69,15 @@ const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
+    setTestProfile: (state, action) => { state.testProfile = action.payload; },
+    setProfileSwitching: (state, action) => { state.profileSwitching = action.payload; },
+    profileExecutionStart: (state) => { state.profileBusy += 1; },
+    profileExecutionEnd: (state) => { state.profileBusy = Math.max(0, state.profileBusy - 1); },
     setLaravelAuthentication: (state, action) => {
       const user = normalizeAuthUser(action.payload?.user);
       const authenticated = Boolean(user) && action.payload?.authenticated !== false;
 
+      state.testProfile = null;
       state.user = user;
       state.authenticated = authenticated;
       state.hasAccessToken = authenticated;
@@ -91,6 +99,7 @@ const authSlice = createSlice({
       .addCase(fetchLaravelAuthState.fulfilled, (state, action) => {
         if (state.currentRequestId !== action.meta.requestId) return;
         state.currentRequestId = null;
+        if (String(state.user?.staff_id) !== String(action.payload.user?.staff_id) || action.payload.user?.role_code !== "admin" || Number(action.payload.user?.company_id) !== 1) state.testProfile = null;
         state.user = action.payload.user;
         state.authenticated = true;
         state.hasAccessToken = true;
@@ -100,6 +109,7 @@ const authSlice = createSlice({
       .addCase(fetchLaravelAuthState.rejected, (state, action) => {
         if (state.currentRequestId !== action.meta.requestId) return;
         state.currentRequestId = null;
+        state.testProfile = null;
         state.user = null;
         state.authenticated = false;
         state.hasAccessToken = false;
@@ -110,6 +120,7 @@ const authSlice = createSlice({
 });
 
 export const {
+  setTestProfile, setProfileSwitching, profileExecutionStart, profileExecutionEnd,
   setLaravelAuthentication,
   clearLaravelAuthentication,
 } = authSlice.actions;
@@ -137,7 +148,10 @@ export const selectIsGlobalAdmin = (state) =>
 // 会社単位の自動化利用可否。未認証・未取得は false。
 export const selectIsCompanyAutomationEnabled = (state) =>
   selectIsLaravelAuthenticated(state) &&
-  state.auth?.user?.is_automation_enabled === true;
+  (selectTestProfile(state)?.is_automation_enabled ?? state.auth?.user?.is_automation_enabled) === true;
 
 export const selectAutomationProfile = (state) =>
-  selectIsLaravelAuthenticated(state) ? state.auth?.user?.automation_profile ?? null : null;
+  selectIsLaravelAuthenticated(state) ? selectTestProfile(state)?.effective_profile ?? state.auth?.user?.automation_profile ?? null : null;
+
+export const selectCanSwitchProfile = (state) => selectIsLaravelAuthenticated(state) && state.auth.user.role_code === "admin" && Number(state.auth.user.company_id) === 1;
+export const selectTestProfile = (state) => selectCanSwitchProfile(state) ? state.auth.testProfile : null;

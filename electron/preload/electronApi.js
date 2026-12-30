@@ -110,6 +110,7 @@ function createElectronApi(ipcRenderer, isDebugMode) {
       ),
 
     // ---- Web Automation V2 実行 ----
+    webAutomationV2_permissionProfiles: (payload = {}) => ipcRenderer.invoke("laravel:web-automation-v2:permission-profiles", payload),
     webAutomationV2_getFlowBundle: (payload = {}) =>
       ipcRenderer.invoke(
         "laravel:web-automation-v2:flow-bundle:get",

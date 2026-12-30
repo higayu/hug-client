@@ -18,6 +18,21 @@ const EXECUTOR_ENGINE_VERSION = 1;
 // Laravelが採番した実行ログIDをMainプロセス内で対応付ける。
 const executionLogIdByUuid = new Map();
 
+function profileParams(payload) {
+  const id = payload.testProfileId;
+  if (id == null) return {};
+  if (!Number.isSafeInteger(id) || id <= 0) throw new Error("テストプロファイルIDが不正です");
+  return { test_profile_id: id };
+}
+
+async function permissionProfilesHandler(_event, payload = {}) {
+  try {
+    const result = await executeAuthenticatedOperation(() => laravelApiClient.get("/web-automation-v2/permission-profiles", { params: profileParams(payload) }), "プロファイル取得失敗");
+    if (result?.success === false) return result;
+    return { success: true, data: unwrapData(result) };
+  } catch (error) { return formatError(error, "プロファイル取得失敗"); }
+}
+
 function normalizeObject(value, fieldName = "payload") {
   if (value == null) {
     return {};
@@ -101,6 +116,7 @@ async function getFlowBundle(payload = {}) {
     () =>
       laravelApiClient.get(path, {
         params: {
+          ...profileParams(normalized),
           app_key: appKey,
           engine_version:
             Number.isInteger(engineVersion) && engineVersion > 0
@@ -159,7 +175,7 @@ async function getDraftTestFlowBundle(payload = {}) {
   const engineVersion = Number(normalized.engineVersion ?? normalized.engine_version ?? EXECUTOR_ENGINE_VERSION);
   const result = await executeAuthenticatedOperation(
     () => laravelApiClient.get(`/web-automation-v2/flows/${encodeURIComponent(flowKey)}`, {
-      params: { app_key: appKey, engine_version: Number.isInteger(engineVersion) && engineVersion > 0 ? engineVersion : EXECUTOR_ENGINE_VERSION, developer_mode: 1 },
+      params: { ...profileParams(normalized), app_key: appKey, engine_version: Number.isInteger(engineVersion) && engineVersion > 0 ? engineVersion : EXECUTOR_ENGINE_VERSION, developer_mode: 1 },
     }),
     "下書きテスト用Flowの取得に失敗しました。"
   );
@@ -185,6 +201,7 @@ async function startExecutionLog(payload = {}) {
   );
 
   const requestBody = {
+    ...profileParams(normalized),
     execution_uuid: executionUuid,
     app_key: normalizeAppKey(normalized.appKey ?? normalized.app_key),
     flow_id: normalized.flowId ?? normalized.flow_id ?? null,
@@ -251,6 +268,7 @@ async function finishExecutionLog(payload = {}) {
   const status = String(normalized.status ?? "success").trim();
 
   const requestBody = {
+    ...profileParams(normalized),
     status,
     result_json:
       normalized.result !== undefined
@@ -620,6 +638,7 @@ async function executionLogFinishHandler(_event, payload = {}) {
 }
 
 module.exports = {
+  permissionProfilesHandler,
   getFlowBundle,
   getDraftTestFlowBundle,
   getDraftTestFlowBundleHandler,

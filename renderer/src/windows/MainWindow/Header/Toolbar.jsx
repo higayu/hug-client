@@ -1,3 +1,4 @@
+import { selectTestProfile } from '@/store/slices/authSlice';
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 
@@ -15,6 +16,7 @@ import SleepButton from '@/components/common/Synchronization/SleepButton';
 import { useAppState } from '@/AppStateContext';
 
 export default function Toolbar() {
+  const testProfile = useSelector(selectTestProfile);
   const facilityId = useSelector(selectFacilityId);
 
   const {
@@ -54,6 +56,7 @@ export default function Toolbar() {
         <BansoNavi />
       </div>
 
+      {testProfile && <span className="rounded bg-yellow-400 px-2 text-black">権限テスト中：{testProfile.effective_profile?.display_code || testProfile.effective_profile?.name}</span>}
       {DEBUG_FLG && (
         <span className="ml-2 rounded bg-yellow-400 px-2 py-0.5 text-sm font-normal text-black">
           DEBUG
