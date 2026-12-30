@@ -38,6 +38,16 @@ function handler(response) {
   return {calls,manage:module.exports.manageHandler}
 }
 const plain = x => JSON.parse(JSON.stringify(x))
+
+test('account records opt in to exact original save text on the fixed scoped route', async () => {
+  const text = '  original\r\nsecond-line\n '
+  const {calls,manage}=handler({success:true,data:{save_text:text}})
+  const args={op:'records',id:1,facility_id:10,children_id:101}
+  assert.equal((await manage(null,{...args,include_save_text:true})).data.save_text,text)
+  assert.deepEqual(plain(calls[0]),{path:'/child-typing-land-management/accounts/1/records',options:{params:{facility_id:10,children_id:101,section:'learning',page:1,per_page:50,include_save_text:1}}})
+  await manage(null,args)
+  assert.equal(Object.hasOwn(calls[1].options.params,'include_save_text'),false)
+})
 test('facility list uses existing JWT handler and fixed scope', async () => {
   const {calls,manage}=handler({success:true,data:{facility_id:10,scope:'facility_accounts',accounts:[]}})
   assert.equal((await manage(null,{op:'list_all',facility_id:'10',scope:'anything'})).success,true)

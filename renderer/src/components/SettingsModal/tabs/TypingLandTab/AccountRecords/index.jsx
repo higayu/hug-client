@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { RefreshCw, Keyboard, AlertCircle, Crown, Lock } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { groupStages, loadStagePages, stageName } from './stageProgress.mjs'
+import CopyButton from '@/components/ui/CopyButton'
 
 const display = (value) => value === null || value === undefined || value === '' ? '—' : String(value)
 const numeric = (value) => {
@@ -185,7 +186,7 @@ function TypingLandRecords({ selectedChildId, facilityId, accountId }) {
         if (typeof api !== 'function') throw new Error('閲覧APIが利用できません。Electronの再起動・preloadの再ビルドを確認してください。')
         const getPage = async (requestedPage) => {
           if (!active) throw new Error('取得対象が変更されました。')
-          const result = await api({ op: 'records', id: accountId, facility_id: facility, children_id: child, section, page: requestedPage })
+          const result = await api({ op: 'records', id: accountId, facility_id: facility, children_id: child, section, page: requestedPage, include_save_text: true })
           if (result?.success !== true) throw new Error(result?.message || '記録を取得できませんでした。')
           const data = result.data
           if (!['active', 'inactive'].includes(data?.account_status) || Number(data?.typing_user_id) !== Number(accountId) || Number(data?.facility_id) !== facility || (data?.children_id == null ? null : Number(data.children_id)) !== child ||
@@ -269,6 +270,12 @@ function TypingLandRecords({ selectedChildId, facilityId, accountId }) {
       {data?.state === 'unsaved' && <p className="rounded border bg-slate-50 p-4 text-sm">利用者は登録されていますが、まだセーブデータがありません。</p>}
       {data?.state === 'saved' && (
         <>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span>セーブデータ</span>
+            {typeof data.save_text === 'string' && data.save_text.trim() ? (
+              <CopyButton text={data.save_text} title="セーブデータをコピー" className={button} />
+            ) : <span className="text-slate-500">コピーできるセーブデータの原本がありません。</span>}
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex gap-2" aria-label="記録表示切替">
               {[['learning', '学習履歴'], ['stages', 'ステージ進捗']].map(([value, label]) => (

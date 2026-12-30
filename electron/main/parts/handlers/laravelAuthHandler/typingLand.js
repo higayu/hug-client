@@ -77,6 +77,7 @@ async function manageHandler(_event, payload = {}) {
       if (!["learning", "stages"].includes(params.section)) throw new Error("表示項目が不正です。");
       params.page = integer(payload.page ?? 1, "ページ", 1000000);
       params.per_page = 50;
+      if (payload.include_save_text === true) params.include_save_text = 1;
       run = () => laravelApiClient.get(base + "/accounts/" + id + "/records", {params});
     }
     else if (op === "create") { const body = {...params, children_id:child(payload.children_id), name:name(), facility_ids:ids()}; run = () => laravelApiClient.post(base + "/accounts", body); }
