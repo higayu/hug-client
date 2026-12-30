@@ -273,7 +273,7 @@ function TypingLandRecords({ selectedChildId, facilityId, accountId }) {
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span>セーブデータ</span>
             {typeof data.save_text === 'string' && data.save_text.trim() ? (
-              <CopyButton text={data.save_text} title="セーブデータをコピー" className={button} />
+              <CopyButton text={data.save_text.trim()} title="セーブデータをコピー" className={button} />
             ) : <span className="text-slate-500">コピーできるセーブデータの原本がありません。</span>}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
