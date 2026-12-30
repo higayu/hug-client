@@ -286,7 +286,7 @@ var require_electronApi = __commonJS({
         laravel_ai_chat_models: () => ipcRenderer2.invoke("laravel:ai-chat:models"),
         laravel_ai_chat_selectModel: (aiTypeId) => ipcRenderer2.invoke("laravel:ai-chat:select-model", aiTypeId),
         laravel_ai_settings: () => ipcRenderer2.invoke("laravel:ai:settings"),
-        laravel_ai_updateDefaultModel: (featureCode, aiTypeId) => ipcRenderer2.invoke("laravel:ai:update-default-model", { feature_code: featureCode, ai_type_id: aiTypeId }),
+        laravel_ai_updateDefaultModel: (featureCode, aiTypeId, thinkingLevel) => ipcRenderer2.invoke("laravel:ai:update-default-model", { feature_code: featureCode, ai_type_id: aiTypeId, ...thinkingLevel !== void 0 ? { thinking_level: thinkingLevel } : {} }),
         laravel_ai_usageCharts: (params = {}) => ipcRenderer2.invoke("laravel:ai:usage-charts", params),
         laravel_ai_chat_checkConnection: (data = {}) => ipcRenderer2.invoke("laravel:ai-chat:check-connection", data),
         laravel_healthAnalysis_analyze: (data = {}) => ipcRenderer2.invoke("laravel:health-analysis:analyze", data),

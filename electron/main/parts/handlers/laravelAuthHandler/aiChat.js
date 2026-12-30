@@ -118,7 +118,7 @@ module.exports = {
       if (!/^[a-z0-9_]+$/.test(featureCode)) throw new Error("AI機能の指定が不正です。");
       if (!Number.isInteger(aiTypeId) || aiTypeId <= 0) throw new Error("AIモデルの指定が不正です。");
       const result = await executeAuthenticatedOperation(
-        () => laravelApiClient.patch(`/ai/feature-settings/${featureCode}/default-model`, { ai_type_id: aiTypeId }),
+        () => laravelApiClient.patch(`/ai/feature-settings/${featureCode}/default-model`, { ai_type_id: aiTypeId, ...(Object.hasOwn(payload, "thinking_level") ? { thinking_level: payload.thinking_level } : {}) }),
         "標準AIモデルの更新に失敗しました。",
       );
       if (result?.success === false) return result;
