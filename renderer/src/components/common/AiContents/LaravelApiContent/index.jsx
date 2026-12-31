@@ -118,14 +118,22 @@ function classifyError(error) {
   // 4. API利用制限
   // ------------------------------------------
 
+  if (type === "credits_exhausted" || code === "AI_CREDITS_EXHAUSTED" || status === 402) {
+    return {
+      type: "credits_exhausted",
+      message: "有料AIの利用残高が不足しているため、文章を生成できません。管理者にAIサービスの残高・請求設定の確認を依頼してください。",
+    };
+  }
+
   if (
     type === "rate_limit" ||
+    code === "AI_RATE_LIMITED" ||
     status === 429
   ) {
     return {
       type: "rate_limit",
       message:
-        "AI APIの利用制限に達した可能性があります。" +
+        "AI APIへのアクセス集中、または一定時間内の利用制限に達しました。" +
         "しばらく時間をおいてからお試しください。",
     };
   }

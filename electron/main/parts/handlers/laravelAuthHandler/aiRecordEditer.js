@@ -89,6 +89,8 @@ function getErrorInfo(result) {
   const error = result?.error ?? {};
 
   const code = String(
+    result?.data?.error?.code ??
+    error.details?.error?.code ??
     error.code ??
     error.original_code ??
     result?.code ??
@@ -179,11 +181,16 @@ function classifyAiError(result, timeoutMs) {
   // 4. レート制限
   // ------------------------------------------
 
-  else if (status === 429) {
+  else if (code === "AI_CREDITS_EXHAUSTED" || status === 402) {
+    errorType = "credits_exhausted";
+    displayMessage = "有料AIの利用残高が不足しているため、文章を生成できません。管理者にAIサービスの残高・請求設定の確認を依頼してください。";
+  }
+
+  else if (code === "AI_RATE_LIMITED" || status === 429) {
     errorType = "rate_limit";
 
     displayMessage =
-      "AI APIの利用制限に達した可能性があります。" +
+      "AI APIへのアクセス集中、または一定時間内の利用制限に達しました。" +
       "しばらく時間をおいてからお試しください。";
   }
 
